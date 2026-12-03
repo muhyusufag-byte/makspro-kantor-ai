@@ -107,6 +107,21 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
 .ed{border:1px dashed var(--acc);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#fff;margin-top:4px}
 .ok{color:var(--acc);font-weight:700;font-size:12.5px}
 .empty{color:var(--mut);font-size:14px;text-align:center;padding:18px 8px;line-height:1.5}
+.k3b{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:16px;padding:12px 14px;color:#fff;background:linear-gradient(135deg,#334155,#0e7a5e)}
+.k3b i{font-style:normal;font-size:22px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);flex:none}
+.k3b span{flex:1;min-width:0}.k3b b{display:block;font-size:15px}.k3b small{display:block;font-size:12.5px;opacity:.9;line-height:1.4}
+.k3b em{font-style:normal;font-size:22px;opacity:.85}
+#office{flex:1;display:flex;flex-direction:column;min-height:0}
+#stage{flex:1;position:relative;min-height:0;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px))) 0 calc(-1*max(16px,env(safe-area-inset-right,0px)));background:#dfe9e5;overflow:hidden;touch-action:none}
+#stage canvas{display:block}
+.st-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut);font-weight:600;font-size:14px}
+.st-tip{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(19,32,28,.72);color:#fff;font-size:12px;font-weight:600;border-radius:99px;padding:6px 12px;white-space:nowrap;pointer-events:none;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 max(12px,env(safe-area-inset-bottom,0px));scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip3{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px 6px 6px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.chip3 i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px}
+.chip3 s{text-decoration:none;font-weight:600;color:var(--mut)}
+.chip3.on{border-color:var(--acc);background:var(--soft)}.chip3.on s{color:var(--acc)}
 .hint{font-size:12.5px;color:var(--mut);text-align:center;margin:2px 0 0}
 @media (prefers-reduced-motion:reduce){.pp,.tk i{transition:none}}
 </style>
@@ -133,6 +148,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     </div>
     <p class="hello">Pilih karyawan, lalu ketuk tugasnya atau tulis permintaan sendiri. Semua hasil adalah draf: periksa dulu sebelum dipakai.</p>
     <button class="meet" id="meet" type="button" hidden><i>💬</i><span><b>Ruang Rapat</b><small>Lempar masalah atau proyek: seluruh karyawan berdiskusi bergiliran, lalu Plano menyimpulkan solusi dan pembagian tugas.</small></span><em>›</em></button>
+    <button class="k3b" id="k3Btn" type="button" hidden><i>🏢</i><span><b>Kantor 3D</b><small>Lihat tim bekerja di kantor. Ketuk karyawan untuk memberi tugas.</small></span><em>›</em></button>
     <button class="memb" id="memBtn" type="button" hidden><i>🧠</i><span><b>Ingatan Bersama</b><small>Keputusan, target, dan info yang dibaca semua karyawan</small></span><em id="memN">0</em></button>
     <nav class="team" id="team" aria-label="Karyawan"></nav>
     <p class="note">Karyawan AI tidak bisa mengirim pesan atau memposting apa pun sendiri, dan tidak memakai data bisnis pengguna MAKSPRO.</p>
@@ -163,10 +179,19 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
       <div id="memList"></div>
     </div>
   </section>
+  <section id="office" hidden>
+    <div class="bar">
+      <button class="back" type="button" id="k3Bk">← Tim</button>
+      <div class="who"><i style="background:#e2e8f0">🏢</i><div><b>Kantor 3D</b><small id="k3Sub">Geser untuk memutar · cubit untuk zoom</small></div></div>
+      <button class="lnk" type="button" id="k3Rs">Pusatkan</button>
+    </div>
+    <div id="stage"><p class="st-msg" id="k3Msg">Menyiapkan kantor…</p><p class="st-tip" id="k3Tip" hidden>Ketuk karyawan untuk memberi tugas</p></div>
+    <nav id="chips" aria-label="Status karyawan"></nav>
+  </section>
 </div>
 <script>
 (function(){
-  var KA="kantor-pass",HK="kantor-chat-",TEAM=[],cur=null,H=[],busy=false,meeting=false,stopReq=false;
+  var KA="kantor-pass",HK="kantor-chat-",TEAM=[],cur=null,H=[],busy=false,meeting=false,stopReq=false,RUN=null,STATUS={},K3=null,backTo="home";
   var GRP={id:"grup",nama:"Ruang Rapat",jabatan:"Diskusi seluruh karyawan",ikon:"💬",warna:"#e3ecff",
     sapaan:"Tulis masalah atau proyek yang ingin dibahas. Setiap karyawan akan berpendapat bergiliran dan saling menanggapi, lalu Plano menutup rapat dengan solusi, rencana tindakan, dan keputusan yang Anda perlukan. Setelah itu Anda bisa memberi arahan untuk putaran berikutnya.",
     tugas:[
@@ -188,7 +213,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
         if(r.status===401){var e=new Error(j.error||"Password salah.");e.unauth=true;throw e}
         if(!j.ok)throw new Error(j.error||"Gagal");return j})});
   }
-  function show(v){$("gate").hidden=v!=="gate";$("home").hidden=v!=="home";$("desk").hidden=v!=="desk";$("mem").hidden=v!=="mem";
+  function show(v){$("gate").hidden=v!=="gate";$("home").hidden=v!=="home";$("desk").hidden=v!=="desk";$("mem").hidden=v!=="mem";$("office").hidden=v!=="office";if(v!=="office"&&K3)K3.hide();
     if(v==="gate")setTimeout(function(){$("gk").focus()},0)}
   function gate(m){show("gate");$("gm").textContent=m||""}
 
@@ -197,10 +222,10 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     TEAM.forEach(function(s){var b=el("button","pp");b.type="button";b.dataset.id=s.id;
       var i=el("i",null,s.ikon);i.style.background=s.warna;b.appendChild(i);b.appendChild(el("b",null,s.nama));b.appendChild(el("span",null,s.jabatan));
       b.appendChild(el("em",null,s.tugas.length+" tugas cepat"));t.appendChild(b)})}
-  function load(j){if(j.asof)$("asof").textContent=j.asof;if(Array.isArray(j.staf)){TEAM=j.staf;renderTeam();$("meet").hidden=TEAM.length<2;$("memBtn").hidden=false;memLoad();
-    var h=location.hash.slice(1);if(h==="ingatan")$("memBtn").click();else if(h&&find(h)&&!cur)openDesk(h)}}
+  function load(j){if(j.asof)$("asof").textContent=j.asof;if(Array.isArray(j.staf)){TEAM=j.staf;renderTeam();$("meet").hidden=TEAM.length<2;$("memBtn").hidden=false;$("k3Btn").hidden=false;memLoad();
+    var h=location.hash.slice(1);if(h==="ingatan")$("memBtn").click();else if(h==="kantor3d")openOffice();else if(h&&find(h)&&!cur)openDesk(h)}}
   function find(id){if(id==="grup")return TEAM.length?GRP:null;for(var i=0;i<TEAM.length;i++)if(TEAM[i].id===id)return TEAM[i];return null}
-  addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h&&find(h)&&(!cur||cur.id!==h)&&!busy)openDesk(h);else if(!h&&cur&&!busy)closeDesk()});
+  addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h&&find(h)&&(!cur||cur.id!==h)&&!busy)openDesk(h);else if(!h&&cur&&!busy){backTo="home";closeDesk()}});
   $("meet").onclick=function(){openDesk("grup")};
   $("team").onclick=function(ev){var b=ev.target.closest("[data-id]");if(b)openDesk(b.dataset.id)};
 
@@ -231,20 +256,25 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
   function intro(){var box=el("div","intro");box.appendChild(el("p",null,cur.sapaan));var g=el("div","tasks");
     cur.tugas.forEach(function(t){var b=el("button","tk");b.type="button";b.dataset.q=t.q;b.title=t.q;b.appendChild(el("i",null,t.ikon));b.appendChild(document.createTextNode(t.label));g.appendChild(b)});
     box.appendChild(g);$("log").appendChild(box)}
-  function openDesk(id){cur=find(id);if(!cur)return;H=[];try{var hv=JSON.parse(localStorage.getItem(HK+id)||"[]");if(Array.isArray(hv))H=hv.filter(function(m){return m&&(m.r==="u"||m.r==="a")&&m.t}).slice(-40)}catch(e){}
+  function openDesk(id,from){cur=find(id);if(!cur)return;backTo=from||"home";H=[];if(RUN&&RUN.id===id)H=RUN.arr;else try{var hv=JSON.parse(localStorage.getItem(HK+id)||"[]");if(Array.isArray(hv))H=hv.filter(function(m){return m&&(m.r==="u"||m.r==="a")&&m.t}).slice(-40)}catch(e){}
     $("dIc").textContent=cur.ikon;$("dIc").style.background=cur.warna;$("dNm").textContent=cur.nama;$("dJb").textContent=cur.jabatan;
     $("q").placeholder=cur.id==="grup"?"Tulis masalah atau arahan…":cur.id==="mastermind"?"Tulis tujuan atau revisi…":cur.id==="cees"?"Tempel pesan calon pelanggan…":cur.id==="plano"?"Tempel tugas & tenggatnya…":"Tulis permintaan untuk "+cur.nama+"…";
-    $("log").textContent="";intro();H.forEach(function(m){add(m.r,m.t,m.s,m.end,m.lbl)});show("desk");
+    $("log").textContent="";intro();H.forEach(function(m){add(m.r,m.t,m.s,m.end,m.lbl)});if(RUN&&RUN.id===id)$("log").appendChild(el("p","hint","⏳ Tim masih bekerja; hasil berikutnya muncul di sini."));show("desk");setBusy(busy);
     try{history.replaceState(null,"","#"+id)}catch(e){}}
-  function closeDesk(){if(meeting)stopReq=true;cur=null;show("home");try{history.replaceState(null,"",location.pathname)}catch(e){}}
+  function closeDesk(){cur=null;if(backTo==="office"){backTo="home";return openOffice()}show("home");try{history.replaceState(null,"",location.pathname)}catch(e){}}
+  function here(G){return cur&&G&&cur.id===G.id}
+  function stat(id,s,t){if(!id)return;if(s==="idle")delete STATUS[id];else STATUS[id]={s:s,t:t||""};renderChips()}
+  function idleAll(){STATUS={};renderChips()}
   function setBusy(v){busy=v;var m=v&&meeting&&cur&&(cur.id==="grup"||cur.id==="mastermind");$("sd").disabled=v&&!m;$("sd").textContent=m?"Hentikan":v?"Menunggu…":"Kirim";Array.prototype.forEach.call(document.querySelectorAll(".tk"),function(x){x.disabled=v})}
   function ask(q){q=String(q||"").trim();if(!q||busy||!cur)return;if(cur.id==="grup")return rapat(q);if(cur.id==="mastermind")return orkestra(q);var who=cur;
-    var hist=H.slice(-6);add("u",q);var b=add("a","");b.innerHTML='<span class="thk">'+esc(who.nama)+' sedang mengerjakan…</span>';setBusy(true);
+    var HH=H,hist=H.slice(-6);add("u",q);var b=add("a","");b.innerHTML='<span class="thk">'+esc(who.nama)+' sedang mengerjakan…</span>';setBusy(true);stat(who.id,"kerja");
+    HH.push({r:"u",t:q});keep(who.id,HH);RUN={id:who.id,arr:HH};
     api({op:"ask",staf:who.id,q:q,history:hist}).then(function(j){
-        if(cur!==who)return;b.innerHTML=md(j.a);tools(b.parentNode,j.a,who.id);H.push({r:"u",t:q},{r:"a",t:j.a});keep();
+        HH.push({r:"a",t:j.a});keep(who.id,HH);
+        if(!here(who))return;if(!b.isConnected){b=add("a",j.a,who.id);return}b.innerHTML=md(j.a);tools(b.parentNode,j.a,who.id);
         if(j.cut)b.appendChild(el("div","msg","Jawaban terpotong. Minta lanjutannya atau persempit permintaan."))})
-      .catch(function(e){if(e.unauth){setKey("");gate(e.message);return}b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))})
-      .then(function(){setBusy(false);$("log").scrollTop=$("log").scrollHeight})}
+      .catch(function(e){if(e.unauth){setKey("");gate(e.message);return}if(here(who)&&b.isConnected){b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))}})
+      .then(function(){RUN=null;stat(who.id,"idle");setBusy(false);$("log").scrollTop=$("log").scrollHeight})}
   /* ---- ingatan bersama ---- */
   var MEM=[],KATS={keputusan:"Keputusan",target:"Target",info:"Info bisnis (internal)",pelanggan:"Boleh disampaikan ke pelanggan"};
   function katSel(sel,v){sel.textContent="";Object.keys(KATS).forEach(function(k){var o=el("option",null,KATS[k]);o.value=k;if(k===v)o.selected=true;sel.appendChild(o)})}
@@ -283,45 +313,65 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
   $("memF").onsubmit=function(ev){ev.preventDefault();var v=$("memT").value.trim();if(!v)return;memErr("");
     memCall({op:"memadd",t:v,kat:$("memK").value}).then(function(){$("memT").value=""}).catch(function(x){memErr(x.message)})};
 
+  /* ---- Kantor 3D (dimuat hanya saat dibuka) ---- */
+  function renderChips(){var c=$("chips");if(!c||$("office").hidden)return;c.textContent="";
+    TEAM.forEach(function(s){var st=STATUS[s.id],b=el("button","chip3"+(st?" on":""));b.type="button";b.dataset.id=s.id;
+      var i=el("i",null,s.ikon);i.style.background=s.warna;b.appendChild(i);b.appendChild(document.createTextNode(s.nama));
+      b.appendChild(el("s",null,st?({kerja:"bekerja",bicara:"bicara",rapat:"rapat",pantau:"mengatur"}[st.s]||st.s):"santai"));c.appendChild(b)})}
+  function webgl(){try{var c=document.createElement("canvas");return !!(window.WebGLRenderingContext&&(c.getContext("webgl2")||c.getContext("webgl")))}catch(e){return false}}
+  function openOffice(){cur=null;show("office");renderChips();try{history.replaceState(null,"","#kantor3d")}catch(e){}
+    if(K3){$("k3Msg").hidden=true;K3.show();return}
+    if(!webgl()){$("k3Msg").textContent="HP atau browser ini belum mendukung tampilan 3D (WebGL). Fitur lain tetap bisa dipakai.";return}
+    import("/kantor3d.js").then(function(m){
+      K3=m.mount($("stage"),{team:function(){return TEAM},status:function(){return STATUS},logo:"/icons/512.png",open:function(id){openDesk(id,"office")}});
+      window.__k3=K3;$("k3Msg").hidden=true;$("k3Tip").hidden=false;setTimeout(function(){$("k3Tip").hidden=true},6000);
+      if(!$("office").hidden)K3.show()})
+      .catch(function(e){$("k3Msg").textContent="Kantor 3D gagal dimuat: "+(e&&e.message||e)+". Periksa koneksi lalu coba lagi."})}
+  $("k3Btn").onclick=openOffice;
+  $("k3Bk").onclick=function(){show("home");try{history.replaceState(null,"",location.pathname)}catch(e){}};
+  $("k3Rs").onclick=function(){if(K3)K3.reset()};
+  $("chips").onclick=function(ev){var b=ev.target.closest("[data-id]");if(b)openDesk(b.dataset.id,"office")};
+  document.addEventListener("visibilitychange",function(){if(!K3)return;if(document.hidden)K3.hide();else if(!$("office").hidden)K3.show()});
+
   /* ---- ruang rapat: karyawan bicara bergiliran, Plano menutup ---- */
   function rapat(q){var G=cur,GH=H;var mod=find("plano")||TEAM[TEAM.length-1];
     var parts=TEAM.filter(function(s){return s!==mod&&s.id!=="mastermind"});
-    GH.push({r:"u",t:q});add("u",q);keep("grup",GH);
+    GH.push({r:"u",t:q});add("u",q);keep("grup",GH);RUN={id:"grup",arr:GH};parts.concat([mod]).forEach(function(s){stat(s.id,"rapat")});
     var topik="";for(var k=0;k<GH.length;k++)if(GH[k].r==="u"){topik=GH[k].t;break}
     meeting=true;stopReq=false;setBusy(true);var i=0;
-    function finish(msg){meeting=false;stopReq=false;setBusy(false);if(msg&&cur===G){var p=el("p","hint",msg);$("log").appendChild(p);$("log").scrollTop=$("log").scrollHeight}}
+    function finish(msg){meeting=false;stopReq=false;RUN=null;idleAll();setBusy(false);if(msg&&here(G)){var p=el("p","hint",msg);$("log").appendChild(p);$("log").scrollTop=$("log").scrollHeight}}
     function next(){if(stopReq)return finish("Rapat dihentikan. Tulis arahan untuk melanjutkan diskusi.");
       var s=i<parts.length?parts[i]:mod,tahap=i<parts.length?"diskusi":"kesimpulan";
-      var b=cur===G?add("a","",s.id,tahap==="kesimpulan"):null;if(b)b.innerHTML='<span class="thk">'+esc(s.nama)+(tahap==="kesimpulan"?' sedang menyusun hasil rapat…':' sedang mengetik…')+'</span>';
+      stat(s.id,"bicara",tahap==="kesimpulan"?"menyimpulkan":"");var b=here(G)?add("a","",s.id,tahap==="kesimpulan"):null;if(b)b.innerHTML='<span class="thk">'+esc(s.nama)+(tahap==="kesimpulan"?' sedang menyusun hasil rapat…':' sedang mengetik…')+'</span>';
       api({op:"grup",staf:s.id,topik:topik,tahap:tahap,log:GH.map(function(m){return {s:m.r==="u"?"owner":m.s,t:m.t}})}).then(function(j){
           var end=tahap==="kesimpulan";GH.push({r:"a",s:s.id,t:j.a,end:end});keep("grup",GH);
-          if(b&&cur===G){b.innerHTML=md(j.a);tools(b.parentNode,j.a,s.id,end);if(j.cut)b.appendChild(el("div","msg","Pendapat terpotong."));$("log").scrollTop=$("log").scrollHeight}
+          stat(s.id,"rapat");if(here(G)){if(!b||!b.isConnected)b=add("a",j.a,s.id,end);else{b.innerHTML=md(j.a);tools(b.parentNode,j.a,s.id,end)}if(j.cut)b.appendChild(el("div","msg","Pendapat terpotong."));$("log").scrollTop=$("log").scrollHeight}
           i++;if(i<=parts.length)next();else finish("Rapat selesai. Tulis tanggapan atau arahan Anda untuk memulai putaran berikutnya.")})
         .catch(function(e){if(e.unauth){meeting=false;setBusy(false);setKey("");gate(e.message);return}
-          if(b&&cur===G){b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))}finish("Rapat terhenti. Kirim pesan lagi untuk melanjutkan.")})}
+          if(b&&b.isConnected&&here(G)){b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))}finish("Rapat terhenti. Kirim pesan lagi untuk melanjutkan.")})}
     next()}
   /* ---- Master Mind: rencana -> setiap karyawan mengerjakan langkahnya -> hasil akhir ---- */
   function orkestra(q){var G=cur,GH=H,boss=cur;
     var prev="";for(var k=GH.length-1;k>=0;k--)if(GH[k].end){prev=GH[k].t;break}
-    GH.push({r:"u",t:q});add("u",q);keep(G.id,GH);
+    GH.push({r:"u",t:q});add("u",q);keep(G.id,GH);RUN={id:G.id,arr:GH};stat(boss.id,"pantau","menyusun rencana");
     meeting=true;stopReq=false;setBusy(true);var plan=null,hasil=[],i=0;
-    function finish(msg){meeting=false;stopReq=false;setBusy(false);if(msg&&cur===G){$("log").appendChild(el("p","hint",msg));$("log").scrollTop=$("log").scrollHeight}}
+    function finish(msg){meeting=false;stopReq=false;RUN=null;idleAll();setBusy(false);if(msg&&here(G)){$("log").appendChild(el("p","hint",msg));$("log").scrollTop=$("log").scrollHeight}}
     function fail(b,e){if(e.unauth){meeting=false;setBusy(false);setKey("");gate(e.message);return}
-      if(b&&cur===G){b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))}finish("Pekerjaan terhenti. Kirim pesan lagi untuk mencoba lagi.")}
-    function slot(sid,txt,end,lbl){var b=cur===G?add("a","",sid,end,lbl):null;if(b)b.innerHTML='<span class="thk">'+esc(txt)+'</span>';return b}
+      if(b&&b.isConnected&&here(G)){b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))}finish("Pekerjaan terhenti. Kirim pesan lagi untuk mencoba lagi.")}
+    function slot(sid,txt,end,lbl){var b=here(G)?add("a","",sid,end,lbl):null;if(b)b.innerHTML='<span class="thk">'+esc(txt)+'</span>';return b}
     function done(b,sid,t,end,lbl){GH.push({r:"a",s:sid,t:t,end:end,lbl:lbl});keep(G.id,GH);
-      if(b&&cur===G){b.innerHTML=md(t);tools(b.parentNode,t,sid,end);$("log").scrollTop=$("log").scrollHeight}}
+      if(here(G)){if(!b||!b.isConnected)add("a",t,sid,end,lbl);else{b.innerHTML=md(t);tools(b.parentNode,t,sid,end)}$("log").scrollTop=$("log").scrollHeight}}
     var b0=slot(boss.id,"Master Mind menyusun rencana…",false,"Rencana");
     api({op:"mm",tahap:"rencana",tujuan:q,sebelumnya:prev}).then(function(j){plan=j.rencana;
         var t="**Rencana:** "+(plan.ringkas||"")+(plan.langkah.length?"\n\n"+plan.langkah.map(function(L,n){var s=find(L.staf);return (n+1)+". **"+(s?s.nama:L.staf)+"**: "+L.tugas}).join("\n"):"");
         done(b0,boss.id,t,false,"Rencana");next()}).catch(function(e){fail(b0,e)});
     function next(){if(stopReq)return finish("Dihentikan. Tulis pesan untuk melanjutkan atau memberi arahan baru.");
       if(i<plan.langkah.length){var L=plan.langkah[i],s=find(L.staf)||{nama:L.staf},lbl="Langkah "+(i+1)+"/"+plan.langkah.length;
-        var b=slot(L.staf,s.nama+" mengerjakan "+lbl.toLowerCase()+"…",false,lbl);
-        api({op:"mm",tahap:"kerja",tujuan:q,staf:L.staf,tugas:L.tugas,hasil:hasil}).then(function(j){hasil.push({staf:L.staf,tugas:L.tugas,t:j.a});done(b,L.staf,j.a,false,lbl);i++;next()}).catch(function(e){fail(b,e)});return}
-      var bz=slot(boss.id,"Master Mind menyatukan hasil tim…",true,"Hasil akhir");
+        stat(L.staf,"kerja",lbl);stat(boss.id,"pantau",lbl+": "+s.nama);var b=slot(L.staf,s.nama+" mengerjakan "+lbl.toLowerCase()+"…",false,lbl);
+        api({op:"mm",tahap:"kerja",tujuan:q,staf:L.staf,tugas:L.tugas,hasil:hasil}).then(function(j){hasil.push({staf:L.staf,tugas:L.tugas,t:j.a});stat(L.staf,"idle");done(b,L.staf,j.a,false,lbl);i++;next()}).catch(function(e){fail(b,e)});return}
+      stat(boss.id,"kerja","menyatukan hasil");var bz=slot(boss.id,"Master Mind menyatukan hasil tim…",true,"Hasil akhir");
       api({op:"mm",tahap:"sintesis",tujuan:q,sebelumnya:prev,rencana:plan,hasil:hasil}).then(function(j){done(bz,boss.id,j.a,true,"Hasil akhir");
-          if(j.cut&&bz)bz.appendChild(el("div","msg","Hasil akhir terpotong. Minta Master Mind melanjutkan."));
+          if(j.cut&&bz&&bz.isConnected)bz.appendChild(el("div","msg","Hasil akhir terpotong. Minta Master Mind melanjutkan."));
           finish("Selesai. Tulis revisi (mis. \"buat lebih singkat\") atau tujuan baru.")}).catch(function(e){fail(bz,e)})}}
   $("log").onclick=function(ev){var t=ev.target.closest(".tk[data-q]");if(t)ask(t.dataset.q)};
   $("bk").onclick=closeDesk;

@@ -50,6 +50,18 @@ berhenti setelah langkah yang sedang berjalan. Bedanya dengan Ruang Rapat: rapat
 solusi; Master Mind = karyawan **mengerjakan** bagian masing-masing sampai jadi satu paket. Rencana dibaca dari JSON di
 `rencana.js`. Satu tugas memakai 2 jatah Master Mind + 1 jatah tiap karyawan yang ditugaskan.
 
+## Kantor 3D
+
+Di beranda, ketuk **Kantor 3D** untuk melihat semua karyawan di ruang kantor 3D (bisa di HP). Karyawan memakai seragam
+polo hijau MAKSPRO dan tampil **tanpa wajah** (faceless). Yang terlihat:
+- Karyawan yang sedang mengerjakan tugas mengetik di mejanya (lingkaran hijau + label "Mengerjakan…").
+- Saat Ruang Rapat berjalan, karyawan berjalan bergantian ke meja rapat; yang sedang berbicara diberi tanda "Berbicara".
+- Master Mind berdiri di depan **Papan Tugas** yang menampilkan status seluruh tim.
+
+Geser untuk memutar, cubit untuk zoom, **Pusatkan** untuk kembali ke tampilan awal. Ketuk karyawan untuk membuka ruang
+kerjanya; tombol kembali membawa Anda ke Kantor 3D lagi. Tampilan 3D memakai Three.js (`public/vendor/three/`, lisensi MIT)
+dan hanya dimuat saat Kantor 3D dibuka, jadi beranda tetap ringan. File: `public/kantor3d.js`.
+
 ## Ruang Rapat (diskusi seluruh karyawan)
 
 Di beranda, ketuk **Ruang Rapat**, lalu tulis masalah atau proyek. Karyawan berbicara bergiliran (Analis R&D → Makspro → Cees →
@@ -67,6 +79,7 @@ produk di `staf.js` (`PRODUK`). Bila ditanya hal di luar itu, Cees menulis bahwa
 | File | Fungsi |
 |---|---|
 | `public/index.html` | Aplikasi: layar masuk, daftar karyawan, ruang kerja tiap karyawan (ikon tugas + chat + tombol Salin) |
+| `public/kantor3d.js`, `public/vendor/three/` | Kantor 3D (karyawan faceless berseragam MAKSPRO) |
 | `public/manifest.webmanifest`, `public/icons/`, `public/sw.js` | Supaya bisa dipasang di HP sebagai aplikasi |
 | `worker.js` | Server: `/api` (cek password, kirim permintaan ke AI sesuai karyawan) dan file aplikasi |
 | `staf.js` | **Daftar karyawan**: nama, jabatan, peran, bahan pengetahuan, ikon tugas. Juga fakta produk MAKSPRO (`PRODUK`) |

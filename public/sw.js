@@ -1,6 +1,6 @@
 /* Service worker MAKSPRO R&D: menyimpan tampilan aplikasi agar cepat terbuka dan bisa dipasang di HP.
    Jawaban AI (/api) tidak pernah disimpan di sini. */
-const VER = 'kantor-v5';
+const VER = 'kantor-v6';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/192.png', '/icons/512.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
