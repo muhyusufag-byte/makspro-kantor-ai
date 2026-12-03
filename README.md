@@ -20,6 +20,22 @@ HP / browser → Cloudflare Worker makspro-kantor-ai → Workers AI (gratis) ata
 Setiap permintaan dikirim bersama tanggal hari ini (WIB), sehingga jadwal Plano memakai tanggal yang benar.
 Plano tidak bisa menyimpan jadwal atau mengirim pengingat: salin jadwalnya ke kalender HP / Google Calendar.
 
+## Ingatan Bersama
+
+Catatan yang **dibaca semua karyawan** di setiap chat dan rapat, tersimpan di server (bukan di HP), jadi tetap ada saat
+ganti HP atau memulai chat baru. Buka **🧠 Ingatan Bersama** di beranda untuk menambah, mengubah, atau menghapus catatan.
+Cara lain: ketuk **📌 Ingat** di bawah jawaban karyawan, atau **📌 Simpan … poin ke ingatan** di hasil rapat (bagian
+"Untuk diingat" dari Plano). Tidak ada yang tersimpan tanpa Anda tekan tombolnya.
+
+| Jenis | Dibaca oleh |
+|---|---|
+| Keputusan, Target, Info bisnis (internal) | Semua karyawan kecuali Cees |
+| Boleh disampaikan ke pelanggan | Semua karyawan, termasuk Cees |
+
+Maksimal 100 catatan × 500 huruf; yang terbaru diutamakan bila terlalu panjang untuk dibaca AI. Penyimpanannya Durable Object
+Cloudflare `Ingatan` (binding `MEM`, paket gratis), dibuat otomatis saat deploy. Isinya ikut dikirim ke layanan AI, jadi jangan
+menyimpan data pribadi (gaji, nomor HP, data pelanggan) atau password.
+
 ## Ruang Rapat (diskusi seluruh karyawan)
 
 Di beranda, ketuk **Ruang Rapat**, lalu tulis masalah atau proyek. Karyawan berbicara bergiliran (Analis R&D → Makspro → Cees →

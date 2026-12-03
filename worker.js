@@ -5,6 +5,8 @@
  *   {op:'info'}                                          -> {ok, asof, staf:[profil publik]}
  *   {op:'ask', staf, q, history:[{r:'u'|'a', t}]}        -> {ok, a, cut}
  *   {op:'grup', staf, topik, log:[{s:'owner'|id, t}], tahap:'diskusi'|'kesimpulan'} -> {ok, a, cut}  (Ruang Rapat)
+ *   {op:'mem'} -> {ok, notes}   {op:'memadd', t, kat, oleh} / {op:'memedit', id, t, kat} / {op:'memdel', id} -> {ok, notes}
+ *     Ingatan bersama: catatan yang ikut dibaca semua karyawan (Durable Object MEM, kelas Ingatan).
  *
  * Variabel (Cloudflare › Workers & Pages › makspro-kantor-ai › Settings › Variables and Secrets):
  *   APP_PASSWORD       wajib (Secret): password untuk masuk ke aplikasi
@@ -14,6 +16,7 @@
  *   AI_DAILY_LIMIT     opsional: batas pertanyaan per karyawan per hari, bawaan 50
  * AI_TEST_URL hanya untuk uji lokal (tiruan Workers AI dan Claude API).
  */
+import { DurableObject } from 'cloudflare:workers';
 import { STAF, ASOF, systemFor, publicStaf } from './staf.js';
 
 const MAX_Q = 3000, MAX_TURNS = 6, MAX_TURN_LEN = 4000;
@@ -128,6 +131,73 @@ async function runModel(env, ai, SYSTEM, messages, maxTok, who) {
 function findStaf(id) { return STAF.find((x) => x.id === String(id || '')); }
 function dailyLimit(env) { return Math.max(1, parseInt(env.AI_DAILY_LIMIT, 10) || 50); }
 
+/* ---- Ingatan bersama (Durable Object, satu untuk seluruh kantor) ---- */
+const MEM_MAX = 100, MEM_LEN = 500, MEM_PROMPT = 6000;
+const KAT = { keputusan: 'Keputusan', target: 'Target', info: 'Info bisnis (internal)', pelanggan: 'Boleh disampaikan ke pelanggan' };
+
+export class Ingatan extends DurableObject {
+  async list() { return (await this.ctx.storage.get('notes')) || []; }
+  async put(notes) { await this.ctx.storage.put('notes', notes); return notes; }
+  async add(items) {
+    const notes = await this.list();
+    if (notes.length + items.length > MEM_MAX) return { err: 'Ingatan penuh (maksimal ' + MEM_MAX + ' catatan). Hapus catatan lama dulu.' };
+    for (const n of items) notes.unshift(n);
+    return { notes: await this.put(notes) };
+  }
+  async edit(id, t, kat) {
+    const notes = await this.list();
+    const n = notes.find((x) => x.id === id);
+    if (!n) return { err: 'Catatan tidak ditemukan.' };
+    n.t = t; if (kat) n.kat = kat; n.ubah = Date.now();
+    return { notes: await this.put(notes) };
+  }
+  async del(id) { return { notes: await this.put((await this.list()).filter((x) => x.id !== id)) }; }
+}
+
+function memStub(env) { return env.MEM ? env.MEM.get(env.MEM.idFromName('kantor')) : null; }
+async function memList(env) { const s = memStub(env); if (!s) return []; try { return await s.list(); } catch { return []; } }
+const tglPendek = (ms) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ms));
+
+/** teks ingatan untuk prompt; karyawan dengan ingatan:'pelanggan' hanya mendapat catatan yang boleh disampaikan ke pelanggan */
+async function memPrompt(env, st) {
+  let notes = await memList(env);
+  if (st.ingatan === 'pelanggan') notes = notes.filter((n) => n.kat === 'pelanggan');
+  if (!notes.length) return '';
+  const lines = [];
+  let total = 0, skip = 0;
+  for (const n of notes) {
+    const who = n.oleh === 'pemilik' ? 'pemilik' : n.oleh === 'rapat' ? 'hasil rapat' : ((STAF.find((x) => x.id === n.oleh) || {}).nama || 'tim');
+    const line = '- [' + (KAT[n.kat] || 'Catatan') + ', ' + tglPendek(n.tgl) + ', dari ' + who + '] ' + n.t;
+    if (total + line.length > MEM_PROMPT) { skip++; continue; }
+    lines.push(line); total += line.length;
+  }
+  return 'INGATAN BERSAMA (catatan tim, terbaru di atas' + (skip ? '; ' + skip + ' catatan lama tidak dimuat' : '') + '):\n' + lines.join('\n') + '\n\n';
+}
+
+async function mem(env, body) {
+  const s = memStub(env);
+  if (!s) return json({ ok: false, error: 'Ingatan bersama belum aktif (binding MEM belum ada). Deploy ulang dari repo.' }, 503);
+  const op = body.op;
+  const kat = KAT[body.kat] ? body.kat : 'info';
+  let r;
+  if (op === 'mem') return json({ ok: true, notes: await s.list(), kat: KAT, max: MEM_MAX });
+  if (op === 'memadd') {
+    const list = (Array.isArray(body.items) ? body.items : [{ t: body.t, kat: body.kat }]).slice(0, 10);
+    const oleh = body.oleh === 'rapat' ? 'rapat' : STAF.some((x) => x.id === body.oleh) ? body.oleh : 'pemilik';
+    const items = list.map((x) => ({ id: crypto.randomUUID().slice(0, 12), t: str(x && x.t, MEM_LEN).trim(), kat: KAT[x && x.kat] ? x.kat : kat, oleh, tgl: Date.now() })).filter((x) => x.t);
+    if (!items.length) return json({ ok: false, error: 'Tulis isi catatan dulu.' }, 400);
+    r = await s.add(items);
+  } else if (op === 'memedit') {
+    const t = str(body.t, MEM_LEN).trim();
+    if (!t) return json({ ok: false, error: 'Isi catatan tidak boleh kosong.' }, 400);
+    r = await s.edit(String(body.id || ''), t, KAT[body.kat] ? body.kat : '');
+  } else if (op === 'memdel') {
+    r = await s.del(String(body.id || ''));
+  } else return json({ ok: false, error: 'Perintah tidak dikenal.' }, 400);
+  if (r.err) return json({ ok: false, error: r.err }, 400);
+  return json({ ok: true, notes: r.notes, kat: KAT, max: MEM_MAX });
+}
+
 async function ask(env, body) {
   const st = findStaf(body.staf);
   if (!st) return json({ ok: false, error: 'Karyawan tidak ditemukan.' }, 400);
@@ -142,7 +212,7 @@ async function ask(env, body) {
   while (hist.length && hist[0].r !== 'u') hist.shift();
   const turns = hist.map((m) => ({ role: m.r === 'u' ? 'user' : 'assistant', content: str(m.t, MAX_TURN_LEN) }));
   turns.push({ role: 'user', content: q });
-  const messages = [{ role: 'user', content: 'HARI INI: ' + todayWIB() + '\n\nBAHAN (per ' + ASOF + '):\n' + st.pengetahuan + '\nPERTANYAAN:\n' + turns.shift().content }];
+  const messages = [{ role: 'user', content: 'HARI INI: ' + todayWIB() + '\n\n' + (await memPrompt(env, st)) + 'BAHAN (per ' + ASOF + '):\n' + st.pengetahuan + '\nPERTANYAAN:\n' + turns.shift().content }];
   for (const m of turns) {
     const last = messages[messages.length - 1];
     if (last.role === m.role) last.content += '\n\n' + m.content; else messages.push(m);
@@ -184,7 +254,7 @@ async function grup(env, body) {
     ? 'Sekarang giliran Anda, ' + st.nama + ', sebagai PEMIMPIN RAPAT untuk MENUTUP diskusi. Tulis hasil rapat dengan bagian (judul bagian cukup ditulis **tebal**):\n'
       + '**Ringkasan masalah** (2-3 kalimat), **Pendapat tim** (satu poin per karyawan, termasuk perbedaan pendapat), **Solusi yang disepakati** (pilih yang terbaik dan beri alasannya), '
       + '**Rencana tindakan** (poin "tugas – penanggung jawab – tanggal selesai"; tugas karyawan AI disertai permintaan siap tempel dengan awalan "Tempel ke <nama>:"), '
-      + 'dan **Keputusan yang dibutuhkan dari pemilik** (paling banyak 3).'
+      + '**Keputusan yang dibutuhkan dari pemilik** (paling banyak 3), dan terakhir **Untuk diingat** (paling banyak 5 poin berawalan "-": keputusan atau fakta penting dari rapat ini, masing-masing satu kalimat yang tetap jelas bila dibaca tanpa transkrip).'
     : 'Sekarang giliran Anda, ' + st.nama + ', berbicara di rapat.';
   const SYSTEM = systemFor(st) + `
 
@@ -195,7 +265,7 @@ MODE RAPAT TIM: Anda sedang ikut rapat di grup chat bersama seluruh karyawan AI 
 ${tutup ? '- Anda menutup rapat: tulis lengkap tetapi padat.' : '- Singkat: paling banyak sekitar 150 kata. Tanpa salam pembuka. Akhiri dengan satu usulan konkret dari bidang Anda.'}
 - Peserta rapat:
 ${peserta}`;
-  const content = 'HARI INI: ' + todayWIB() + '\n\nBAHAN ANDA (per ' + ASOF + '):\n' + (st.pengetahuan || '(tidak ada)')
+  const content = 'HARI INI: ' + todayWIB() + '\n\n' + (await memPrompt(env, st)) + 'BAHAN ANDA (per ' + ASOF + '):\n' + (st.pengetahuan || '(tidak ada)')
     + '\n\nTOPIK RAPAT DARI PEMILIK:\n' + topik
     + '\n\nTRANSKRIP RAPAT SEJAUH INI:\n' + (transkrip(log) || '(belum ada yang bicara; Anda yang pertama)')
     + '\n\nPERTANYAAN:\n' + tugas;
@@ -216,6 +286,7 @@ async function api(request, env) {
   if (body.op === 'info') return json({ ok: true, asof: ASOF, staf: publicStaf() });
   if (body.op === 'ask') return ask(env, body);
   if (body.op === 'grup') return grup(env, body);
+  if (/^mem(add|edit|del)?$/.test(String(body.op))) return mem(env, body);
   return json({ ok: false, error: 'Perintah tidak dikenal.' }, 400);
 }
 
