@@ -113,7 +113,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
       <button class="lnk" type="button" id="nw">Baru</button>
     </div>
     <div id="log" aria-live="polite"></div>
-    <form id="f"><label for="q" hidden>Permintaan</label><textarea id="q" rows="1" maxlength="1000" placeholder="Tulis permintaan…"></textarea><button class="btn" id="sd" type="submit">Kirim</button></form>
+    <form id="f"><label for="q" hidden>Permintaan</label><textarea id="q" rows="1" maxlength="3000" placeholder="Tulis permintaan…"></textarea><button class="btn" id="sd" type="submit">Kirim</button></form>
   </section>
 </div>
 <script>
@@ -172,7 +172,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     box.appendChild(g);$("log").appendChild(box)}
   function openDesk(id){cur=find(id);if(!cur)return;H=[];try{var hv=JSON.parse(localStorage.getItem(HK+id)||"[]");if(Array.isArray(hv))H=hv.filter(function(m){return m&&(m.r==="u"||m.r==="a")&&m.t}).slice(-20)}catch(e){}
     $("dIc").textContent=cur.ikon;$("dIc").style.background=cur.warna;$("dNm").textContent=cur.nama;$("dJb").textContent=cur.jabatan;
-    $("q").placeholder=cur.id==="cees"?"Tempel pesan calon pelanggan…":"Tulis permintaan untuk "+cur.nama+"…";
+    $("q").placeholder=cur.id==="cees"?"Tempel pesan calon pelanggan…":cur.id==="plano"?"Tempel tugas & tenggatnya…":"Tulis permintaan untuk "+cur.nama+"…";
     $("log").textContent="";intro();H.forEach(function(m){add(m.r,m.t)});show("desk");
     try{history.replaceState(null,"","#"+id)}catch(e){}}
   function closeDesk(){cur=null;show("home");try{history.replaceState(null,"",location.pathname)}catch(e){}}

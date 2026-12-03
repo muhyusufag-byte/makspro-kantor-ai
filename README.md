@@ -15,6 +15,10 @@ HP / browser → Cloudflare Worker makspro-kantor-ai → Workers AI (gratis) ata
 | 📣 Makspro | Staf pemasaran | Strategi promosi, target pasar, kampanye, materi penjualan, program afiliasi |
 | 🤝 Cees | Customer service | Menyusun balasan untuk calon pelanggan (WhatsApp/DM/komentar) yang siap disalin |
 | 🎬 Cooc | Content creator | Ide konten, caption, naskah video pendek, kalender konten, materi edukasi |
+| 📅 Plano | Perencanaan & jadwal | Prioritas tugas, agenda harian, rencana mingguan/90 hari, pembagian tugas ke tim, agenda rapat |
+
+Setiap permintaan dikirim bersama tanggal hari ini (WIB), sehingga jadwal Plano memakai tanggal yang benar.
+Plano tidak bisa menyimpan jadwal atau mengirim pengingat: salin jadwalnya ke kalender HP / Google Calendar.
 
 Semua hasil adalah **draf**. Karyawan AI tidak mengirim pesan atau memposting sendiri; Anda yang memeriksa lalu menyalin.
 Cees tidak pernah menyebut harga, nomor rekening, atau nomor WhatsApp Admin (itu Anda isi sendiri), dan hanya memakai fakta

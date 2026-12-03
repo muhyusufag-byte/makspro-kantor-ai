@@ -15,7 +15,7 @@
  */
 import { STAF, ASOF, systemFor, publicStaf } from './staf.js';
 
-const MAX_Q = 1000, MAX_TURNS = 6, MAX_TURN_LEN = 4000;
+const MAX_Q = 3000, MAX_TURNS = 6, MAX_TURN_LEN = 4000;
 const CF_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 
 
@@ -64,6 +64,12 @@ function workersAi(env) {
   };
 }
 
+/** tanggal hari ini di WIB, mis. "Kamis, 3 Desember 2026" (dipakai karyawan untuk menyusun jadwal) */
+function todayWIB() {
+  try { return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); }
+  catch { return new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); }
+}
+
 async function ask(env, body) {
   const st = STAF.find((x) => x.id === String(body.staf || ''));
   if (!st) return json({ ok: false, error: 'Karyawan tidak ditemukan.' }, 400);
@@ -82,7 +88,7 @@ async function ask(env, body) {
   while (hist.length && hist[0].r !== 'u') hist.shift();
   const turns = hist.map((m) => ({ role: m.r === 'u' ? 'user' : 'assistant', content: str(m.t, MAX_TURN_LEN) }));
   turns.push({ role: 'user', content: q });
-  const messages = [{ role: 'user', content: 'BAHAN (per ' + ASOF + '):\n' + st.pengetahuan + '\nPERTANYAAN:\n' + turns.shift().content }];
+  const messages = [{ role: 'user', content: 'HARI INI: ' + todayWIB() + '\n\nBAHAN (per ' + ASOF + '):\n' + st.pengetahuan + '\nPERTANYAAN:\n' + turns.shift().content }];
   for (const m of turns) {
     const last = messages[messages.length - 1];
     if (last.role === m.role) last.content += '\n\n' + m.content; else messages.push(m);
