@@ -5,6 +5,7 @@
  *   {op:'info'}                                          -> {ok, asof, staf:[profil publik]}
  *   {op:'ask', staf, q, history:[{r:'u'|'a', t}]}        -> {ok, a, cut}
  *   {op:'grup', staf, topik, log:[{s:'owner'|id, t}], tahap:'diskusi'|'kesimpulan'} -> {ok, a, cut}  (Ruang Rapat)
+ *   {op:'mm', tahap:'rencana'|'kerja'|'sintesis', tujuan, ...}  -> Master Mind (orkestrator): rencana JSON, kerja satu karyawan, hasil akhir
  *   {op:'mem'} -> {ok, notes}   {op:'memadd', t, kat, oleh} / {op:'memedit', id, t, kat} / {op:'memdel', id} -> {ok, notes}
  *     Ingatan bersama: catatan yang ikut dibaca semua karyawan (Durable Object MEM, kelas Ingatan).
  *
@@ -18,6 +19,7 @@
  */
 import { DurableObject } from 'cloudflare:workers';
 import { STAF, ASOF, systemFor, publicStaf } from './staf.js';
+import { parsePlan } from './rencana.js';
 
 const MAX_Q = 3000, MAX_TURNS = 6, MAX_TURN_LEN = 4000;
 const CF_MODEL = '@cf/google/gemma-4-26b-a4b-it';
@@ -249,7 +251,7 @@ async function grup(env, body) {
   const limit = dailyLimit(env);
   if (overLimit(st.id, limit)) return json({ ok: false, error: 'Batas ' + limit + ' permintaan per hari untuk ' + st.nama + ' sudah tercapai. Coba lagi besok.' }, 429);
   const log = (Array.isArray(body.log) ? body.log : []).filter((m) => m && typeof m.t === 'string' && m.t.trim()).slice(-40);
-  const peserta = STAF.map((s) => '- ' + s.nama + ' (' + s.jabatan + ')').join('\n');
+  const peserta = STAF.filter((s) => s.id !== 'mastermind').map((s) => '- ' + s.nama + ' (' + s.jabatan + ')').join('\n');
   const tugas = tutup
     ? 'Sekarang giliran Anda, ' + st.nama + ', sebagai PEMIMPIN RAPAT untuk MENUTUP diskusi. Tulis hasil rapat dengan bagian (judul bagian cukup ditulis **tebal**):\n'
       + '**Ringkasan masalah** (2-3 kalimat), **Pendapat tim** (satu poin per karyawan, termasuk perbedaan pendapat), **Solusi yang disepakati** (pilih yang terbaik dan beri alasannya), '
@@ -272,6 +274,86 @@ ${peserta}`;
   return runModel(env, ai, SYSTEM, [{ role: 'user', content }], tutup ? 6000 : 1500, st.nama);
 }
 
+/* ---- Master Mind: rencana -> kerja per karyawan -> hasil akhir (diatur bergiliran oleh aplikasi) ---- */
+const MM_HASIL_MAX = 3500;
+function hasilTeks(hasil) {
+  return (Array.isArray(hasil) ? hasil : []).slice(0, 8).map((h, i) => {
+    const s = findStaf(h && h.staf);
+    return 'Langkah ' + (i + 1) + ' – ' + (s ? s.nama : 'karyawan') + '\nTugas: ' + str(h && h.tugas, 600) + '\nHasil:\n' + str(h && h.t, MM_HASIL_MAX);
+  }).join('\n\n---\n\n');
+}
+async function textOf(res) { const j = await res.clone().json().catch(() => ({})); return j.ok ? j.a : null; }
+
+async function mm(env, body) {
+  const boss = findStaf('mastermind');
+  if (!boss) return json({ ok: false, error: 'Master Mind tidak ditemukan.' }, 400);
+  const tujuan = str(body.tujuan, MAX_Q).trim();
+  if (!tujuan) return json({ ok: false, error: 'Tulis tujuan atau proyek dulu.' }, 400);
+  const ai = aiSetup(env);
+  if (ai.err) return ai.err;
+  const limit = dailyLimit(env);
+  const hari = 'HARI INI: ' + todayWIB() + '\n\n';
+  const sebelumnya = str(body.sebelumnya, 6000).trim();
+  const tim = STAF.filter((s) => s !== boss).map((s) => ({ id: s.id, nama: s.nama }));
+
+  if (body.tahap === 'rencana') {
+    if (overLimit(boss.id, limit)) return json({ ok: false, error: 'Batas ' + limit + ' permintaan per hari untuk Master Mind sudah tercapai. Coba lagi besok.' }, 429);
+    const content = hari + (await memPrompt(env, boss)) + 'BAHAN (per ' + ASOF + '):\n' + boss.pengetahuan
+      + '\n\nTUJUAN DARI PEMILIK:\n' + tujuan
+      + (sebelumnya ? '\n\nHASIL AKHIR SEBELUMNYA (pemilik mungkin meminta revisi atas hasil ini):\n' + sebelumnya : '')
+      + '\n\nPERTANYAAN:\nSusun rencana kerja. Balas HANYA dengan JSON valid tanpa teks lain, dengan bentuk:\n'
+      + '{"ringkas":"1-3 kalimat: pemahaman Anda atas tujuan dan hasil akhir yang akan diserahkan","langkah":[{"staf":"id karyawan","tugas":"instruksi lengkap dan mandiri untuk karyawan itu"}]}\n'
+      + 'Aturan: 2 sampai 5 langkah, urutkan agar langkah berikutnya bisa memakai hasil langkah sebelumnya, pakai hanya id: ' + tim.map((x) => x.id).join(', ')
+      + '. Tulis tugas yang jelas (apa yang dibuat, untuk siapa, berapa banyak). Bila pemilik hanya meminta revisi kecil, cukup 1-2 langkah.';
+    let res = await runModel(env, ai, systemFor(boss), [{ role: 'user', content }], 2000, boss.nama);
+    let txt = await textOf(res);
+    if (txt == null) return res;
+    let plan = parsePlan(txt, tim);
+    if (!plan) {
+      res = await runModel(env, ai, systemFor(boss), [{ role: 'user', content }, { role: 'assistant', content: str(txt, 2000) },
+        { role: 'user', content: 'Jawaban tadi bukan JSON yang valid. Ulangi HANYA dengan JSON sesuai bentuk yang diminta.' }], 2000, boss.nama);
+      txt = await textOf(res);
+      if (txt == null) return res;
+      plan = parsePlan(txt, tim);
+    }
+    if (!plan) return json({ ok: false, error: 'Master Mind belum berhasil menyusun rencana. Coba lagi atau perjelas tujuannya.' }, 502);
+    return json({ ok: true, rencana: plan });
+  }
+
+  if (body.tahap === 'kerja') {
+    const st = findStaf(body.staf);
+    if (!st || st === boss) return json({ ok: false, error: 'Karyawan tidak ditemukan.' }, 400);
+    const tugas = str(body.tugas, 1500).trim();
+    if (!tugas) return json({ ok: false, error: 'Tugas kosong.' }, 400);
+    if (overLimit(st.id, limit)) return json({ ok: false, error: 'Batas ' + limit + ' permintaan per hari untuk ' + st.nama + ' sudah tercapai. Coba lagi besok.' }, 429);
+    const SYSTEM = systemFor(st) + `
+
+MODE TUGAS DARI MASTER MIND: Master Mind (orkestrator tim) membagi tujuan pemilik menjadi beberapa langkah dan memberi Anda satu langkah.
+- Kerjakan tugas Anda sampai tuntas dan siap pakai; jangan bertanya balik. Bila informasi kurang, buat asumsi yang masuk akal dan tandai [asumsi].
+- Pakai dan sesuaikan diri dengan hasil rekan di langkah sebelumnya; jangan mengulang pekerjaan mereka.
+- Fokus pada bidang Anda. Hasil Anda akan disatukan Master Mind dengan hasil rekan lain.`;
+    const prev = hasilTeks(body.hasil);
+    const content = hari + (await memPrompt(env, st)) + 'BAHAN (per ' + ASOF + '):\n' + (st.pengetahuan || '(tidak ada)')
+      + '\n\nTUJUAN PEMILIK:\n' + tujuan + '\n\nHASIL REKAN DI LANGKAH SEBELUMNYA:\n' + (prev || '(belum ada; Anda yang pertama)')
+      + '\n\nPERTANYAAN:\n' + tugas;
+    return runModel(env, ai, SYSTEM, [{ role: 'user', content }], 4000, st.nama);
+  }
+
+  if (body.tahap === 'sintesis') {
+    if (overLimit(boss.id, limit)) return json({ ok: false, error: 'Batas ' + limit + ' permintaan per hari untuk Master Mind sudah tercapai. Coba lagi besok.' }, 429);
+    const r = body.rencana && typeof body.rencana === 'object' ? body.rencana : {};
+    const content = hari + (await memPrompt(env, boss)) + 'BAHAN (per ' + ASOF + '):\n' + boss.pengetahuan
+      + '\n\nTUJUAN DARI PEMILIK:\n' + tujuan + '\n\nRENCANA ANDA:\n' + str(r.ringkas, 1500)
+      + (sebelumnya ? '\n\nHASIL AKHIR SEBELUMNYA:\n' + sebelumnya : '')
+      + '\n\nHASIL KERJA TIM:\n' + (hasilTeks(body.hasil) || '(tidak ada langkah; jawab langsung dari bahan)')
+      + '\n\nPERTANYAAN:\nSatukan semuanya menjadi HASIL AKHIR untuk pemilik dengan bagian (judul bagian cukup **tebal**): '
+      + '**Ringkasan** (2-4 kalimat), **Hasil utama** (paket gabungan siap pakai: susun rapi per bagian, ambil versi terbaik, buang yang tumpang tindih, sebutkan bila ada yang bertentangan dan pilihan Anda), '
+      + '**Langkah berikutnya untuk pemilik** (berurutan, dengan tanggal), dan terakhir **Untuk diingat** (paling banyak 5 poin berawalan "-": keputusan atau fakta penting, satu kalimat jelas per poin).';
+    return runModel(env, ai, systemFor(boss), [{ role: 'user', content }], 8000, boss.nama);
+  }
+  return json({ ok: false, error: 'Tahap tidak dikenal.' }, 400);
+}
+
 async function api(request, env) {
   if (request.method !== 'POST') return json({ ok: false, error: 'Method tidak didukung' }, 405);
   const pass = clean(env.APP_PASSWORD);
@@ -286,6 +368,7 @@ async function api(request, env) {
   if (body.op === 'info') return json({ ok: true, asof: ASOF, staf: publicStaf() });
   if (body.op === 'ask') return ask(env, body);
   if (body.op === 'grup') return grup(env, body);
+  if (body.op === 'mm') return mm(env, body);
   if (/^mem(add|edit|del)?$/.test(String(body.op))) return mem(env, body);
   return json({ ok: false, error: 'Perintah tidak dikenal.' }, 400);
 }

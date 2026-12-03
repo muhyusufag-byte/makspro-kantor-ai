@@ -11,6 +11,7 @@ HP / browser → Cloudflare Worker makspro-kantor-ai → Workers AI (gratis) ata
 
 | Karyawan | Jabatan | Tugas |
 |---|---|---|
+| 🧩 Master Mind | Orkestrator tim | Menerima tujuan/proyek, membagi langkah ke karyawan yang tepat, menjalankannya berurutan, lalu menyatukan hasilnya |
 | 🔬 Analis R&D | Riset & pengembangan produk | Peluang bisnis digital, pesaing, pasar UMKM, regulasi, rencana pengembangan |
 | 📣 Makspro | Staf pemasaran | Strategi promosi, target pasar, kampanye, materi penjualan, program afiliasi |
 | 🤝 Cees | Customer service | Menyusun balasan untuk calon pelanggan (WhatsApp/DM/komentar) yang siap disalin |
@@ -35,6 +36,19 @@ Cara lain: ketuk **📌 Ingat** di bawah jawaban karyawan, atau **📌 Simpan �
 Maksimal 100 catatan × 500 huruf; yang terbaru diutamakan bila terlalu panjang untuk dibaca AI. Penyimpanannya Durable Object
 Cloudflare `Ingatan` (binding `MEM`, paket gratis), dibuat otomatis saat deploy. Isinya ikut dikirim ke layanan AI, jadi jangan
 menyimpan data pribadi (gaji, nomor HP, data pelanggan) atau password.
+
+## Master Mind (orkestrator)
+
+Buka **Master Mind**, tulis tujuan atau proyek (atau ketuk tugas siap pakai seperti **Kampanye Lengkap**). Alurnya:
+1. **Rencana**: Master Mind memecah tujuan menjadi 2–5 langkah dan memilih karyawan untuk tiap langkah.
+2. **Kerja**: karyawan mengerjakan langkahnya berurutan; setiap karyawan membaca hasil rekan di langkah sebelumnya.
+3. **Hasil akhir**: Master Mind menyatukan semuanya (ringkasan, hasil utama siap pakai, langkah berikutnya untuk pemilik,
+   dan "Untuk diingat" yang bisa disimpan ke Ingatan Bersama).
+
+Tulis revisi (mis. "buat lebih singkat") dan Master Mind mengulang dengan memakai hasil akhir sebelumnya. Tombol **Hentikan**
+berhenti setelah langkah yang sedang berjalan. Bedanya dengan Ruang Rapat: rapat = semua karyawan **berdiskusi** mencari
+solusi; Master Mind = karyawan **mengerjakan** bagian masing-masing sampai jadi satu paket. Rencana dibaca dari JSON di
+`rencana.js`. Satu tugas memakai 2 jatah Master Mind + 1 jatah tiap karyawan yang ditugaskan.
 
 ## Ruang Rapat (diskusi seluruh karyawan)
 

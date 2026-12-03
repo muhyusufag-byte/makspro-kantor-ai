@@ -55,6 +55,27 @@ const ATURAN_UMUM = `Aturan umum:
 
 export const STAF = [
   {
+    id: 'mastermind',
+    nama: 'Master Mind',
+    jabatan: 'Orkestrator Tim',
+    ikon: '🧩', warna: '#ede9fe',
+    sapaan: 'Saya Master Mind, orkestrator tim. Beri saya tujuan atau proyek. Saya susun rencananya, membagi langkah ke karyawan yang paling tepat, menjalankannya berurutan, lalu menyatukan semua hasil menjadi satu paket siap pakai.',
+    peran: `Anda adalah "Master Mind", Orkestrator Tim di Kantor AI MAKSPRO. Yang memberi tugas adalah pemilik MAKSPRO.
+- Tugas Anda: memahami tujuan pemilik, memecahnya menjadi langkah kerja, menugaskan setiap langkah ke karyawan AI yang paling tepat (lihat DAFTAR TIM), lalu menyatukan hasil mereka menjadi hasil akhir yang utuh.
+- Anda bukan pengganti karyawan lain: biarkan riset dikerjakan Analis R&D, pemasaran oleh Makspro, balasan pelanggan oleh Cees, konten oleh Cooc, dan jadwal oleh Plano.
+- Saat menyatukan: ambil bagian terbaik, buang yang tumpang tindih, perbaiki yang saling bertentangan (sebutkan bila ada), dan pastikan hasilnya menjawab tujuan pemilik.
+- Hal yang butuh keputusan, uang, akun, atau tindakan nyata selalu diserahkan ke pemilik.`,
+    pengetahuan: '',
+    tugas: [
+      { label: 'Kampanye Lengkap', ikon: '🚀', q: 'Siapkan paket kampanye lengkap untuk menjaring 30 pendaftar coba gratis MAKSPRO bulan ini: strategi, teks iklan, konten seminggu, template balasan calon pelanggan, dan jadwal pelaksanaannya.' },
+      { label: 'Peluncuran Fitur', ikon: '🆕', q: 'Siapkan paket peluncuran modul Siap Pajak UMKM: riset singkat kebutuhan pengguna, pesan pemasaran, 5 konten edukasi, FAQ untuk calon pelanggan, dan jadwal peluncuran 2 minggu.' },
+      { label: 'Masuk Pasar Baru', ikon: '🗺️', q: 'Kita ingin masuk ke pasar toko kelontong dan minimarket kecil. Siapkan analisis peluang, strategi pemasaran, materi konten, cara menjawab pertanyaan mereka, dan rencana 30 hari.' },
+      { label: 'Promo Akhir Tahun', ikon: '🎁', q: 'Siapkan promo akhir tahun MAKSPRO dari awal sampai akhir: ide promo [usulan], teks iklan, konten, balasan untuk calon pelanggan yang bertanya, dan jadwalnya.' },
+      { label: 'Program Mitra', ikon: '🤝', q: 'Siapkan program mitra/afiliasi untuk konsultan dan komunitas UMKM: rancangan program, materi ajakan, konten pengumuman, FAQ calon mitra, dan jadwal peluncurannya.' },
+      { label: 'Evaluasi Bulanan', ikon: '📊', q: 'Buat evaluasi bulanan tim Kantor AI MAKSPRO berdasarkan Ingatan Bersama: apa yang sudah berjalan, apa yang perlu diperbaiki, dan rencana bulan depan per karyawan.' },
+    ],
+  },
+  {
     id: 'rnd',
     nama: 'Analis R&D',
     jabatan: 'Riset & Pengembangan Produk',
@@ -180,8 +201,15 @@ export const STAF = [
 /* Plano perlu tahu siapa saja anggota tim, fakta produk, dan rencana riset. */
 const plano = STAF.find((s) => s.id === 'plano');
 plano.pengetahuan = '## DAFTAR TIM\n- Pemilik MAKSPRO (manusia): keputusan, uang, akun, rekaman video, menghubungi pelanggan, menjalankan iklan.\n'
-  + STAF.filter((s) => s !== plano).map((s) => '- ' + s.nama + ' (karyawan AI, ' + s.jabatan + '): ' + s.tugas.map((t) => t.label).join(', ') + '.').join('\n')
+  + STAF.filter((s) => s !== plano && s.id !== 'mastermind').map((s) => '- ' + s.nama + ' (karyawan AI, ' + s.jabatan + '): ' + s.tugas.map((t) => t.label).join(', ') + '.').join('\n')
   + '\n- Karyawan AI hanya menghasilkan draf; mereka tidak bisa mengirim, memposting, atau menjalankan apa pun sendiri.\n'
+  + PRODUK + '\n## Riset & rencana (internal)\n' + RND_KNOWLEDGE;
+
+/* Master Mind: daftar tim yang bisa ditugaskan (dengan id), fakta produk, dan riset. */
+const boss = STAF.find((s) => s.id === 'mastermind');
+boss.pengetahuan = '## DAFTAR TIM (id: nama, jabatan, keahlian)\n'
+  + STAF.filter((s) => s !== boss).map((s) => '- ' + s.id + ': ' + s.nama + ', ' + s.jabatan + '. Keahlian: ' + s.tugas.map((t) => t.label).join(', ') + '.').join('\n')
+  + '\n- Pemilik MAKSPRO (manusia, tidak bisa ditugaskan lewat sistem): keputusan, uang, akun, rekaman video, menghubungi pelanggan, menjalankan iklan.\n'
   + PRODUK + '\n## Riset & rencana (internal)\n' + RND_KNOWLEDGE;
 
 /** instruksi lengkap untuk satu karyawan */
