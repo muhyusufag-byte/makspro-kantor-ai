@@ -1,0 +1,81 @@
+# Kantor AI MAKSPRO
+
+Aplikasi **karyawan AI** untuk pemilik MAKSPRO, terpisah dari situs MAKSPRO: punya alamat, server, dan password sendiri.
+Bisa dipasang di HP sebagai aplikasi (ikon hijau bergambar tim). Pilih karyawan, ketuk ikon tugas atau tulis permintaan sendiri.
+
+```
+HP / browser → Cloudflare Worker makspro-kantor-ai → Workers AI (gratis) atau Claude API
+```
+
+## Karyawan
+
+| Karyawan | Jabatan | Tugas |
+|---|---|---|
+| 🔬 Analis R&D | Riset & pengembangan produk | Peluang bisnis digital, pesaing, pasar UMKM, regulasi, rencana pengembangan |
+| 📣 Makspro | Staf pemasaran | Strategi promosi, target pasar, kampanye, materi penjualan, program afiliasi |
+| 🤝 Cees | Customer service | Menyusun balasan untuk calon pelanggan (WhatsApp/DM/komentar) yang siap disalin |
+| 🎬 Cooc | Content creator | Ide konten, caption, naskah video pendek, kalender konten, materi edukasi |
+
+Semua hasil adalah **draf**. Karyawan AI tidak mengirim pesan atau memposting sendiri; Anda yang memeriksa lalu menyalin.
+Cees tidak pernah menyebut harga, nomor rekening, atau nomor WhatsApp Admin (itu Anda isi sendiri), dan hanya memakai fakta
+produk di `staf.js` (`PRODUK`). Bila ditanya hal di luar itu, Cees menulis bahwa tim akan mengecek.
+
+## Isi folder
+
+| File | Fungsi |
+|---|---|
+| `public/index.html` | Aplikasi: layar masuk, daftar karyawan, ruang kerja tiap karyawan (ikon tugas + chat + tombol Salin) |
+| `public/manifest.webmanifest`, `public/icons/`, `public/sw.js` | Supaya bisa dipasang di HP sebagai aplikasi |
+| `worker.js` | Server: `/api` (cek password, kirim permintaan ke AI sesuai karyawan) dan file aplikasi |
+| `staf.js` | **Daftar karyawan**: nama, jabatan, peran, bahan pengetahuan, ikon tugas. Juga fakta produk MAKSPRO (`PRODUK`) |
+| `knowledge.js` | Hasil riset pasar (dipakai Analis R&D dan Makspro). Perbarui teks dan `RND_ASOF` setiap ada riset baru |
+| `wrangler.jsonc` | Pengaturan Worker Cloudflare (nama `makspro-kantor-ai`, binding AI) |
+
+## Menambah karyawan baru
+
+Tambahkan satu blok di daftar `STAF` dalam `staf.js` (salin blok karyawan yang ada lalu ubah):
+
+```js
+{
+  id: 'keu',                       // huruf kecil, unik
+  nama: 'Kiki',
+  jabatan: 'Staf keuangan',
+  ikon: '📊', warna: '#e3eefc',
+  sapaan: 'Halo, saya Kiki. …',
+  peran: 'Tugas dan aturan kerja karyawan ini…',
+  pengetahuan: PRODUK,             // bahan yang boleh dipakai
+  tugas: [ { label: 'Cek arus kas', ikon: '💸', q: 'Permintaan lengkap yang dikirim saat ikon diketuk' } ],
+},
+```
+
+Setelah digabungkan ke `main`, Cloudflare memasang ulang otomatis dan karyawan baru muncul di aplikasi.
+Jangan memasukkan data pribadi (nama/gaji karyawan, pelanggan, nomor HP) atau kunci rahasia ke `staf.js` dan `knowledge.js`.
+
+## Pasang di Cloudflare (sekali saja)
+
+1. Buka **dash.cloudflare.com → Workers & Pages → Create → Import a repository**.
+2. Pilih repo **makspro-kantor-ai**. Biarkan nama project `makspro-kantor-ai`, build command kosong, deploy command
+   `npx wrangler deploy`. Klik **Deploy**.
+3. Setelah selesai, buka **makspro-kantor-ai → Settings → Variables and Secrets → Add**:
+   - Type **Secret**, nama `APP_PASSWORD`, isi dengan password pilihan Anda (minimal 10 karakter, jangan sama dengan
+     kode Admin MAKSPRO).
+4. Buka alamatnya: **https://makspro-kantor-ai.<subdomain-anda>.workers.dev**. Masukkan password tadi.
+5. Di HP (Chrome): menu **⋮ → Instal aplikasi**.
+
+Setiap perubahan yang digabungkan ke `main` otomatis dipasang ulang oleh Cloudflare.
+
+## Pengaturan opsional
+
+| Variabel | Isi |
+|---|---|
+| `AI_PROVIDER` | `cloudflare` (bawaan, gratis) atau `anthropic` (Claude, lebih tajam untuk analisis dan tulisan) |
+| `ANTHROPIC_API_KEY` | Wajib bila memakai Claude (jenis **Secret**) |
+| `AI_MODEL` / `AI_MODEL_CF` | Ganti model AI (bawaan `claude-opus-5-5` / `@cf/google/gemma-4-26b-a4b-it`) |
+| `AI_DAILY_LIMIT` | Batas permintaan per hari **per karyawan** (bawaan 50) |
+
+## Keamanan
+
+- Tanpa password yang benar, aplikasi tidak menjawab apa pun. Delapan kali salah dalam 15 menit dari alamat IP yang sama
+  dikunci selama 15 menit.
+- Riwayat chat hanya tersimpan di perangkat Anda; tombol **Keluar** menghapusnya.
+- Password dan kunci API hanya diisi di Cloudflare, tidak pernah ditulis di repo atau dikirim lewat chat.

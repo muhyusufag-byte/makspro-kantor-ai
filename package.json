@@ -1,0 +1,10 @@
+{
+  "name": "makspro-kantor-ai",
+  "private": true,
+  "description": "Kantor AI MAKSPRO: karyawan AI (R&D, pemasaran, customer service, konten) untuk pemilik MAKSPRO (Cloudflare Worker).",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "type": "module"
+}

@@ -1,0 +1,13 @@
+{
+  // Cloudflare Worker "makspro-kantor-ai": Kantor AI MAKSPRO (folder public) + /api (worker.js, karyawan di staf.js).
+  // Nama harus sama dengan nama Worker di dashboard Cloudflare.
+  "name": "makspro-kantor-ai",
+  "main": "worker.js",
+  "compatibility_date": "2025-06-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // AI gratis dari Cloudflare (Workers AI), tanpa kunci API
+  "ai": { "binding": "AI" },
+  "workers_dev": true,
+  // jangan hapus secret yang diisi lewat dashboard Cloudflare saat deploy
+  "keep_vars": true
+}
