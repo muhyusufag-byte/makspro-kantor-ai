@@ -20,6 +20,14 @@ HP / browser → Cloudflare Worker makspro-kantor-ai → Workers AI (gratis) ata
 Setiap permintaan dikirim bersama tanggal hari ini (WIB), sehingga jadwal Plano memakai tanggal yang benar.
 Plano tidak bisa menyimpan jadwal atau mengirim pengingat: salin jadwalnya ke kalender HP / Google Calendar.
 
+## Ruang Rapat (diskusi seluruh karyawan)
+
+Di beranda, ketuk **Ruang Rapat**, lalu tulis masalah atau proyek. Karyawan berbicara bergiliran (Analis R&D → Makspro → Cees →
+Cooc → karyawan baru lainnya); masing-masing membaca pendapat rekan sebelumnya, menanggapi, dan memberi usulan dari bidangnya.
+Terakhir **Plano** menutup rapat: ringkasan, solusi yang disepakati, rencana tindakan (penanggung jawab + tanggal + permintaan
+siap tempel), dan keputusan yang dibutuhkan dari pemilik. Tulis arahan untuk putaran berikutnya; tombol **Hentikan** menghentikan
+rapat setelah pembicara saat ini. Satu putaran rapat memakai satu jatah harian dari setiap karyawan.
+
 Semua hasil adalah **draf**. Karyawan AI tidak mengirim pesan atau memposting sendiri; Anda yang memeriksa lalu menyalin.
 Cees tidak pernah menyebut harga, nomor rekening, atau nomor WhatsApp Admin (itu Anda isi sendiri), dan hanya memakai fakta
 produk di `staf.js` (`PRODUK`). Bila ditanya hal di luar itu, Cees menulis bahwa tim akan mengecek.

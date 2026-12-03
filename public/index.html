@@ -78,6 +78,13 @@ button{cursor:pointer}
 #q:focus{outline:2px solid var(--acc);outline-offset:-1px}
 #f .btn{padding:11px 16px}
 button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.meet{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,#1f6feb,#0e7a5e);box-shadow:0 8px 22px rgba(14,122,94,.22)}
+.meet i{font-style:normal;font-size:26px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);flex:none}
+.meet span{flex:1;min-width:0}.meet b{display:block;font-size:16px}.meet small{display:block;font-size:12.5px;opacity:.92;line-height:1.4;margin-top:2px}
+.meet em{font-style:normal;font-size:24px;opacity:.85}
+.m small .ic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:12px;margin-right:5px;vertical-align:-5px}
+.m.a.end .bb{border:2px solid var(--acc);background:#f4fbf8}
+.hint{font-size:12.5px;color:var(--mut);text-align:center;margin:2px 0 0}
 @media (prefers-reduced-motion:reduce){.pp,.tk i{transition:none}}
 </style>
 </head>
@@ -102,6 +109,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
       <button class="lnk" id="out" type="button">Keluar</button>
     </div>
     <p class="hello">Pilih karyawan, lalu ketuk tugasnya atau tulis permintaan sendiri. Semua hasil adalah draf: periksa dulu sebelum dipakai.</p>
+    <button class="meet" id="meet" type="button" hidden><i>💬</i><span><b>Ruang Rapat</b><small>Lempar masalah atau proyek: seluruh karyawan berdiskusi bergiliran, lalu Plano menyimpulkan solusi dan pembagian tugas.</small></span><em>›</em></button>
     <nav class="team" id="team" aria-label="Karyawan"></nav>
     <p class="note">Karyawan AI tidak bisa mengirim pesan atau memposting apa pun sendiri, dan tidak memakai data bisnis pengguna MAKSPRO.</p>
   </main>
@@ -118,7 +126,17 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
 </div>
 <script>
 (function(){
-  var KA="kantor-pass",HK="kantor-chat-",TEAM=[],cur=null,H=[],busy=false;
+  var KA="kantor-pass",HK="kantor-chat-",TEAM=[],cur=null,H=[],busy=false,meeting=false,stopReq=false;
+  var GRP={id:"grup",nama:"Ruang Rapat",jabatan:"Diskusi seluruh karyawan",ikon:"💬",warna:"#e3ecff",
+    sapaan:"Tulis masalah atau proyek yang ingin dibahas. Setiap karyawan akan berpendapat bergiliran dan saling menanggapi, lalu Plano menutup rapat dengan solusi, rencana tindakan, dan keputusan yang Anda perlukan. Setelah itu Anda bisa memberi arahan untuk putaran berikutnya.",
+    tugas:[
+      {label:"Pendaftar Sepi",ikon:"📉",q:"Pendaftar coba gratis MAKSPRO bulan ini masih sedikit. Apa penyebabnya dan apa solusinya untuk 30 hari ke depan?"},
+      {label:"Target 100 Bisnis",ikon:"🎯",q:"Target kita 100 bisnis aktif memakai MAKSPRO dalam 90 hari. Bagaimana strateginya dan siapa mengerjakan apa?"},
+      {label:"Promo Akhir Tahun",ikon:"🎁",q:"Kita ingin membuat promo akhir tahun untuk MAKSPRO. Promo seperti apa, bagaimana menyampaikannya, dan bagaimana jadwalnya?"},
+      {label:"Banyak Tanya Harga",ikon:"💰",q:"Banyak calon pelanggan bertanya harga lalu tidak membalas lagi. Apa penyebabnya dan bagaimana menanganinya?"},
+      {label:"Luncurkan Fitur",ikon:"🚀",q:"Kita akan meluncurkan modul Siap Pajak UMKM di MAKSPRO. Bagaimana rencana peluncurannya, dari riset, pemasaran, konten, sampai layanan pelanggan?"},
+      {label:"Konten Sepi",ikon:"📱",q:"Konten Instagram MAKSPRO jarang mendapat interaksi. Apa masalahnya dan bagaimana memperbaikinya?"}
+    ]};
   var $=function(id){return document.getElementById(id)};
   function key(){try{return localStorage.getItem(KA)||""}catch(e){return ""}}
   function setKey(v){try{if(v)localStorage.setItem(KA,v);else localStorage.removeItem(KA)}catch(e){}}
@@ -139,14 +157,16 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     TEAM.forEach(function(s){var b=el("button","pp");b.type="button";b.dataset.id=s.id;
       var i=el("i",null,s.ikon);i.style.background=s.warna;b.appendChild(i);b.appendChild(el("b",null,s.nama));b.appendChild(el("span",null,s.jabatan));
       b.appendChild(el("em",null,s.tugas.length+" tugas cepat"));t.appendChild(b)})}
-  function load(j){if(j.asof)$("asof").textContent=j.asof;if(Array.isArray(j.staf)){TEAM=j.staf;renderTeam();
+  function load(j){if(j.asof)$("asof").textContent=j.asof;if(Array.isArray(j.staf)){TEAM=j.staf;renderTeam();$("meet").hidden=TEAM.length<2;
     var h=location.hash.slice(1);if(h&&find(h)&&!cur)openDesk(h)}}
-  function find(id){for(var i=0;i<TEAM.length;i++)if(TEAM[i].id===id)return TEAM[i];return null}
+  function find(id){if(id==="grup")return TEAM.length?GRP:null;for(var i=0;i<TEAM.length;i++)if(TEAM[i].id===id)return TEAM[i];return null}
   addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h&&find(h)&&(!cur||cur.id!==h)&&!busy)openDesk(h);else if(!h&&cur&&!busy)closeDesk()});
+  $("meet").onclick=function(){openDesk("grup")};
   $("team").onclick=function(ev){var b=ev.target.closest("[data-id]");if(b)openDesk(b.dataset.id)};
 
   /* ---- ruang kerja ---- */
-  function keep(){if(cur)try{localStorage.setItem(HK+cur.id,JSON.stringify(H.slice(-20)))}catch(e){}}
+  function keep(id,arr){id=id||(cur&&cur.id);arr=arr||H;if(!id)return;var v=id==="grup"&&arr.length>40?[arr[0]].concat(arr.slice(-39)):arr.slice(id==="grup"?-40:-20);
+    try{localStorage.setItem(HK+id,JSON.stringify(v))}catch(e){}}
   function inl(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")}
   function md(src){var out="",list=null,para=[];
     function fp(){if(para.length){out+="<p>"+para.map(inl).join("<br>")+"</p>";para=[]}}
@@ -164,30 +184,48 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(plain).then(done,function(){fallback(plain);done()});else{fallback(plain);done()}};
     w.appendChild(c)}
   function fallback(t){var a=el("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
-  function add(r,t){var w=el("div","m "+r);w.appendChild(el("small",null,r==="u"?"Anda":cur.nama));
-    var b=el("div","bb");if(r==="u")b.textContent=t;else b.innerHTML=md(t);w.appendChild(b);if(r==="a"&&t)copyBtn(w,t);
+  function add(r,t,sid,end){var w=el("div","m "+r+(end?" end":""));var lb=el("small");
+    var sp=sid?find(sid):null;if(r==="u")lb.textContent="Anda";else if(sp){var ic=el("span","ic",sp.ikon);ic.style.background=sp.warna;lb.appendChild(ic);lb.appendChild(document.createTextNode(sp.nama+(end?" · Hasil rapat":"")))}else lb.textContent=cur.nama;
+    w.appendChild(lb);var b=el("div","bb");if(r==="u")b.textContent=t;else b.innerHTML=md(t);w.appendChild(b);if(r==="a"&&t)copyBtn(w,t);
     $("log").appendChild(w);$("log").scrollTop=$("log").scrollHeight;return b}
   function intro(){var box=el("div","intro");box.appendChild(el("p",null,cur.sapaan));var g=el("div","tasks");
     cur.tugas.forEach(function(t){var b=el("button","tk");b.type="button";b.dataset.q=t.q;b.title=t.q;b.appendChild(el("i",null,t.ikon));b.appendChild(document.createTextNode(t.label));g.appendChild(b)});
     box.appendChild(g);$("log").appendChild(box)}
-  function openDesk(id){cur=find(id);if(!cur)return;H=[];try{var hv=JSON.parse(localStorage.getItem(HK+id)||"[]");if(Array.isArray(hv))H=hv.filter(function(m){return m&&(m.r==="u"||m.r==="a")&&m.t}).slice(-20)}catch(e){}
+  function openDesk(id){cur=find(id);if(!cur)return;H=[];try{var hv=JSON.parse(localStorage.getItem(HK+id)||"[]");if(Array.isArray(hv))H=hv.filter(function(m){return m&&(m.r==="u"||m.r==="a")&&m.t}).slice(-40)}catch(e){}
     $("dIc").textContent=cur.ikon;$("dIc").style.background=cur.warna;$("dNm").textContent=cur.nama;$("dJb").textContent=cur.jabatan;
-    $("q").placeholder=cur.id==="cees"?"Tempel pesan calon pelanggan…":cur.id==="plano"?"Tempel tugas & tenggatnya…":"Tulis permintaan untuk "+cur.nama+"…";
-    $("log").textContent="";intro();H.forEach(function(m){add(m.r,m.t)});show("desk");
+    $("q").placeholder=cur.id==="grup"?"Tulis masalah / proyek, atau arahan Anda…":cur.id==="cees"?"Tempel pesan calon pelanggan…":cur.id==="plano"?"Tempel tugas & tenggatnya…":"Tulis permintaan untuk "+cur.nama+"…";
+    $("log").textContent="";intro();H.forEach(function(m){add(m.r,m.t,m.s,m.end)});show("desk");
     try{history.replaceState(null,"","#"+id)}catch(e){}}
-  function closeDesk(){cur=null;show("home");try{history.replaceState(null,"",location.pathname)}catch(e){}}
-  function setBusy(v){busy=v;$("sd").disabled=v;$("sd").textContent=v?"Menunggu…":"Kirim";Array.prototype.forEach.call(document.querySelectorAll(".tk"),function(x){x.disabled=v})}
-  function ask(q){q=String(q||"").trim();if(!q||busy||!cur)return;var who=cur;
+  function closeDesk(){if(meeting)stopReq=true;cur=null;show("home");try{history.replaceState(null,"",location.pathname)}catch(e){}}
+  function setBusy(v){busy=v;var m=v&&meeting&&cur&&cur.id==="grup";$("sd").disabled=v&&!m;$("sd").textContent=m?"Hentikan":v?"Menunggu…":"Kirim";Array.prototype.forEach.call(document.querySelectorAll(".tk"),function(x){x.disabled=v})}
+  function ask(q){q=String(q||"").trim();if(!q||busy||!cur)return;if(cur.id==="grup")return rapat(q);var who=cur;
     var hist=H.slice(-6);add("u",q);var b=add("a","");b.innerHTML='<span class="thk">'+esc(who.nama)+' sedang mengerjakan…</span>';setBusy(true);
     api({op:"ask",staf:who.id,q:q,history:hist}).then(function(j){
         if(cur!==who)return;b.innerHTML=md(j.a);copyBtn(b.parentNode,j.a);H.push({r:"u",t:q},{r:"a",t:j.a});keep();
         if(j.cut)b.appendChild(el("div","msg","Jawaban terpotong. Minta lanjutannya atau persempit permintaan."))})
       .catch(function(e){if(e.unauth){setKey("");gate(e.message);return}b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))})
       .then(function(){setBusy(false);$("log").scrollTop=$("log").scrollHeight})}
+  /* ---- ruang rapat: karyawan bicara bergiliran, Plano menutup ---- */
+  function rapat(q){var G=cur,GH=H;var mod=find("plano")||TEAM[TEAM.length-1];
+    var parts=TEAM.filter(function(s){return s!==mod});
+    GH.push({r:"u",t:q});add("u",q);keep("grup",GH);
+    var topik="";for(var k=0;k<GH.length;k++)if(GH[k].r==="u"){topik=GH[k].t;break}
+    meeting=true;stopReq=false;setBusy(true);var i=0;
+    function finish(msg){meeting=false;stopReq=false;setBusy(false);if(msg&&cur===G){var p=el("p","hint",msg);$("log").appendChild(p);$("log").scrollTop=$("log").scrollHeight}}
+    function next(){if(stopReq)return finish("Rapat dihentikan. Tulis arahan untuk melanjutkan diskusi.");
+      var s=i<parts.length?parts[i]:mod,tahap=i<parts.length?"diskusi":"kesimpulan";
+      var b=cur===G?add("a","",s.id,tahap==="kesimpulan"):null;if(b)b.innerHTML='<span class="thk">'+esc(s.nama)+(tahap==="kesimpulan"?' sedang menyusun hasil rapat…':' sedang mengetik…')+'</span>';
+      api({op:"grup",staf:s.id,topik:topik,tahap:tahap,log:GH.map(function(m){return {s:m.r==="u"?"owner":m.s,t:m.t}})}).then(function(j){
+          var end=tahap==="kesimpulan";GH.push({r:"a",s:s.id,t:j.a,end:end});keep("grup",GH);
+          if(b&&cur===G){b.innerHTML=md(j.a);copyBtn(b.parentNode,j.a);if(j.cut)b.appendChild(el("div","msg","Pendapat terpotong."));$("log").scrollTop=$("log").scrollHeight}
+          i++;if(i<=parts.length)next();else finish("Rapat selesai. Tulis tanggapan atau arahan Anda untuk memulai putaran berikutnya.")})
+        .catch(function(e){if(e.unauth){meeting=false;setBusy(false);setKey("");gate(e.message);return}
+          if(b&&cur===G){b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))}finish("Rapat terhenti. Kirim pesan lagi untuk melanjutkan.")})}
+    next()}
   $("log").onclick=function(ev){var t=ev.target.closest(".tk[data-q]");if(t)ask(t.dataset.q)};
   $("bk").onclick=closeDesk;
   $("nw").onclick=function(){if(busy||!cur)return;H=[];keep();$("log").textContent="";intro()};
-  $("f").onsubmit=function(ev){ev.preventDefault();var t=$("q").value;$("q").value="";$("q").style.height="";ask(t)};
+  $("f").onsubmit=function(ev){ev.preventDefault();if(meeting){stopReq=true;$("sd").disabled=true;$("sd").textContent="Menghentikan…";return}var t=$("q").value;$("q").value="";$("q").style.height="";ask(t)};
   $("q").onkeydown=function(ev){if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();$("f").requestSubmit()}};
   $("q").oninput=function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,150)+"px"};
 
@@ -195,7 +233,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
   $("gf").onsubmit=function(ev){ev.preventDefault();var k=$("gk").value.trim();if(!k)return;$("gb").disabled=true;$("gm").textContent="";
     api({op:"info"},k).then(function(j){setKey(k);$("gk").value="";show("home");load(j)})
       .catch(function(e){$("gm").textContent=e.message}).then(function(){$("gb").disabled=false})};
-  $("out").onclick=function(){TEAM.forEach(function(s){try{localStorage.removeItem(HK+s.id)}catch(e){}});setKey("");cur=null;gate("")};
+  $("out").onclick=function(){TEAM.concat([GRP]).forEach(function(s){try{localStorage.removeItem(HK+s.id)}catch(e){}});setKey("");cur=null;gate("")};
 
   if(!key())gate("");
   else{show("home");api({op:"info"}).then(load).catch(function(e){if(e.unauth){setKey("");gate(e.message)}else{$("team").textContent="";$("team").appendChild(el("p","msg",e.message))}})}
