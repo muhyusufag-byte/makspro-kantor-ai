@@ -10,7 +10,9 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
 const GREEN = 0x0e7a5e, GREEN_D = 0x0a5f4a, WHITE = 0xffffff;
 const SKIN = [0xe0ac86, 0xc68e66, 0xa8754f, 0xd9a27c, 0xb98059, 0xedc19f];
 const HAIR = [0x2b2120, 0x3b2a22, 0x1d1a18, 0x4a3426, 0x2f2622, 0x151313];
-const STYLE = { mastermind: 'short', rnd: 'short', makspro: 'short', cees: 'hijab', cooc: 'long', plano: 'bun' };
+// semua karyawan laki-laki: gaya rambut pendek pria yang berbeda-beda
+const STYLE = { mastermind: 'side', rnd: 'short', makspro: 'quiff', cees: 'buzz', cooc: 'quiff', plano: 'side' };
+const MALE = ['short', 'quiff', 'side', 'buzz'];
 const HAS_TAG = { idle: false, kerja: true, rapat: true, bicara: true, pantau: true };
 const TXT = { kerja: '⌨️ Mengerjakan…', bicara: '💬 Berbicara', rapat: '🤝 Rapat', pantau: '🧩 Mengatur tim', idle: '☕ Santai' };
 
@@ -69,20 +71,14 @@ function makePerson(i, id, accent) {
   mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.08, 12), skin, 0, 0.7, 0, hips);
   const headG = new THREE.Group(); headG.position.y = 0.86; hips.add(headG);
   const head = mesh(new THREE.SphereGeometry(0.15, 24, 18), skin, 0, 0, 0, headG); head.scale.set(0.95, 1.08, 1);
-  const st = STYLE[id] || ['short', 'long', 'bun'][i % 3];
-  if (st === 'hijab') {
-    const hj = M(accent || 0x7fb7a4, { roughness: 0.9 });
-    hj.side = THREE.DoubleSide;
-    // bagian atas menutup penuh; sisi samping-belakang dengan bukaan di depan (wajah tetap polos, tanpa fitur)
-    mesh(new THREE.SphereGeometry(0.168, 24, 10, 0, Math.PI * 2, 0, Math.PI * 0.3), hj, 0, 0.005, -0.005, headG).scale.set(1, 1.08, 1.02);
-    const open = 1.7; // lebar bukaan depan (radian), berpusat di +Z
-    mesh(new THREE.SphereGeometry(0.168, 24, 12, Math.PI / 2 + open / 2, Math.PI * 2 - open, Math.PI * 0.3, Math.PI * 0.42), hj, 0, 0.005, -0.005, headG).scale.set(1, 1.08, 1.02);
-    mesh(new THREE.ConeGeometry(0.205, 0.22, 24, 1, true), hj, 0, -0.15, -0.01, headG); // menutup leher sampai bahu
+  const st = STYLE[id] || MALE[i % MALE.length];
+  if (st === 'buzz') { // cepak tipis
+    const cap = mesh(new THREE.SphereGeometry(0.153, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), hairM, 0, 0.01, -0.01, headG); cap.scale.set(1, 1.08, 1.03);
   } else {
-    const cap = mesh(new THREE.SphereGeometry(0.157, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.46), hairM, 0, 0.012, -0.012, headG); cap.scale.set(1, 1.1, 1.04);
-    mesh(new THREE.SphereGeometry(0.157, 16, 12, Math.PI * 1.05, Math.PI * 0.9, 0.2, Math.PI * 0.5), hairM, 0, -0.005, -0.008, headG); // rambut belakang
-    if (st === 'long') { const tail = mesh(new THREE.CapsuleGeometry(0.1, 0.22, 4, 10), hairM, 0, -0.16, -0.08, headG); tail.scale.z = 0.6; }
-    if (st === 'bun') mesh(new THREE.SphereGeometry(0.065, 12, 10), hairM, 0, 0.12, -0.1, headG);
+    const cap = mesh(new THREE.SphereGeometry(0.157, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.44), hairM, 0, 0.014, -0.012, headG); cap.scale.set(1, 1.1, 1.04);
+    mesh(new THREE.SphereGeometry(0.157, 16, 12, Math.PI * 1.05, Math.PI * 0.9, 0.3, Math.PI * 0.32), hairM, 0, -0.005, -0.008, headG); // rambut belakang pendek
+    if (st === 'quiff') { const q = mesh(new THREE.SphereGeometry(0.09, 16, 10), hairM, 0, 0.135, 0.045, headG); q.scale.set(1.35, 0.55, 1); } // jambul depan
+    if (st === 'side') { const sd = mesh(new THREE.SphereGeometry(0.1, 16, 10), hairM, 0.045, 0.125, 0.02, headG); sd.scale.set(1.3, 0.5, 1.25); sd.rotation.z = -0.25; } // belah samping
   }
   // lengan: lengan baju hijau + list putih, lengan bawah kulit
   const arm = (side) => {
