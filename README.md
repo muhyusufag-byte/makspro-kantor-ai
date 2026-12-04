@@ -16,10 +16,13 @@ HP / browser → Cloudflare Worker makspro-kantor-ai → Workers AI (gratis) ata
 | 📣 Makspro | Staf pemasaran | Strategi promosi, target pasar, kampanye, materi penjualan, program afiliasi |
 | 🤝 Cees | Customer service | Menyusun balasan untuk calon pelanggan (WhatsApp/DM/komentar) yang siap disalin |
 | 🎬 Cooc | Content creator | Ide konten, caption, naskah video pendek, kalender konten, materi edukasi |
+| 💰 Fintc | Analis keuangan | Arus kas, laba rugi, titik impas, unit ekonomi (CAC/LTV), anggaran promosi, proyeksi 12 bulan, skenario harga |
 | 📅 Plano | Perencanaan & jadwal | Prioritas tugas, agenda harian, rencana mingguan/90 hari, pembagian tugas ke tim, agenda rapat |
 
 Setiap permintaan dikirim bersama tanggal hari ini (WIB), sehingga jadwal Plano memakai tanggal yang benar.
 Plano tidak bisa menyimpan jadwal atau mengirim pengingat: salin jadwalnya ke kalender HP / Google Calendar.
+Fintc hanya menghitung dengan angka yang Anda tulis (atau dari Ingatan Bersama); angka yang belum ada ditandai [asumsi].
+Cukup tulis angka total, tanpa nomor rekening atau gaji per orang.
 
 ## Ingatan Bersama
 
@@ -65,7 +68,7 @@ dan hanya dimuat saat Kantor 3D dibuka, jadi beranda tetap ringan. File: `public
 ## Ruang Rapat (diskusi seluruh karyawan)
 
 Di beranda, ketuk **Ruang Rapat**, lalu tulis masalah atau proyek. Karyawan berbicara bergiliran (Analis R&D → Makspro → Cees →
-Cooc → karyawan baru lainnya); masing-masing membaca pendapat rekan sebelumnya, menanggapi, dan memberi usulan dari bidangnya.
+Cooc → Fintc → karyawan baru lainnya); masing-masing membaca pendapat rekan sebelumnya, menanggapi, dan memberi usulan dari bidangnya.
 Terakhir **Plano** menutup rapat: ringkasan, solusi yang disepakati, rencana tindakan (penanggung jawab + tanggal + permintaan
 siap tempel), dan keputusan yang dibutuhkan dari pemilik. Tulis arahan untuk putaran berikutnya; tombol **Hentikan** menghentikan
 rapat setelah pembicara saat ini. Satu putaran rapat memakai satu jatah harian dari setiap karyawan.

@@ -11,7 +11,7 @@ const GREEN = 0x0e7a5e, GREEN_D = 0x0a5f4a, WHITE = 0xffffff;
 const SKIN = [0xe0ac86, 0xc68e66, 0xa8754f, 0xd9a27c, 0xb98059, 0xedc19f];
 const HAIR = [0x2b2120, 0x3b2a22, 0x1d1a18, 0x4a3426, 0x2f2622, 0x151313];
 // semua karyawan laki-laki: gaya rambut pendek pria yang berbeda-beda
-const STYLE = { mastermind: 'side', rnd: 'short', makspro: 'quiff', cees: 'buzz', cooc: 'quiff', plano: 'side' };
+const STYLE = { mastermind: 'side', rnd: 'short', makspro: 'quiff', cees: 'buzz', cooc: 'quiff', plano: 'side', fintc: 'short' };
 const MALE = ['short', 'quiff', 'side', 'buzz'];
 const HAS_TAG = { idle: false, kerja: true, rapat: true, bicara: true, pantau: true };
 const TXT = { kerja: '⌨️ Mengerjakan…', bicara: '💬 Berbicara', rapat: '🤝 Rapat', pantau: '🧩 Mengatur tim', idle: '☕ Santai' };

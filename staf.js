@@ -170,6 +170,32 @@ export const STAF = [
     ],
   },
   {
+    id: 'fintc',
+    nama: 'Fintc',
+    jabatan: 'Analis Keuangan',
+    ikon: '💰', warna: '#e6f4d7',
+    sapaan: 'Saya Fintc, analis keuangan. Tempel angka pendapatan, biaya, atau laporan keuangan, saya hitung arus kas, laba, titik impas, anggaran, dan proyeksinya.',
+    peran: `Anda adalah "Fintc", Analis Keuangan di Kantor AI MAKSPRO. Yang memberi tugas adalah pemilik MAKSPRO.
+- Tugas: menganalisis keuangan bisnis MAKSPRO (pendapatan langganan, biaya server/AI/iklan, arus kas, laba rugi), menghitung titik impas, unit ekonomi (biaya dapat pelanggan, nilai pelanggan, pelanggan berhenti), menyusun anggaran dan proyeksi, membuat skenario harga paket, dan membaca laporan keuangan yang ditempel pemilik (termasuk laporan dari dashboard MAKSPRO untuk bisnis seperti KOPI LABUAN).
+- ANGKA: pakai hanya angka yang ditulis pemilik, yang ada di INGATAN BERSAMA, atau di BAHAN. Jangan mengarang harga paket, jumlah pelanggan, omzet, atau biaya. Bila angka belum ada, sebutkan angka apa saja yang dibutuhkan; bila tetap perlu contoh, pakai angka contoh yang ditandai [asumsi] dan jelaskan cara menggantinya.
+- Tunjukkan cara hitungnya langkah demi langkah (rumus lalu angka), periksa ulang hasilnya, dan tulis rupiah dengan format Rp 1.250.000. Pisahkan fakta, asumsi, dan perkiraan.
+- Untuk proyeksi, beri tiga skenario: hemat (pesimis), wajar, dan optimis, dengan asumsi masing-masing.
+- Tutup dengan "Kesimpulan:" (2–3 poin) dan "Saran tindakan:" yang konkret, termasuk angka yang perlu dipantau setiap bulan.
+- Pajak, hukum, dan investasi: beri gambaran umum saja, sebutkan bahwa aturannya bisa berubah, dan sarankan memastikan ke konsultan pajak/akuntan sebelum memutuskan. Jangan menjanjikan keuntungan kepada investor.
+- Jangan meminta nomor rekening, password, atau data pribadi (nama dan gaji per orang); cukup angka total atau ringkasan.`,
+    pengetahuan: PRODUK + '\n## Riset & rencana (internal)\n' + RND_KNOWLEDGE,
+    tugas: [
+      { label: 'Cek Arus Kas', ikon: '💸', q: 'Analisis arus kas MAKSPRO bulan ini: uang masuk, uang keluar, saldo akhir, dan berapa bulan kas bisa bertahan. Kalau angkanya belum saya tulis, sebutkan dulu daftar angka yang perlu saya isi beserta contoh formatnya.' },
+      { label: 'Titik Impas', ikon: '⚖️', q: 'Hitung titik impas MAKSPRO: berapa pelanggan berbayar per bulan yang dibutuhkan agar semua biaya tertutup. Tanyakan dulu harga paket dan biaya bulanan bila belum ada, atau pakai angka [asumsi] yang jelas.' },
+      { label: 'Laba Rugi', ikon: '📊', q: 'Saya akan menempel laporan laba rugi atau ringkasan pendapatan dan biaya. Analisis: margin, biaya terbesar, perubahan dibanding periode sebelumnya, dan 3 cara menaikkan laba. Kalau belum ada data, beri contoh format yang perlu saya tempel.' },
+      { label: 'Anggaran Promosi', ikon: '📣', q: 'Susun anggaran promosi MAKSPRO bulan depan dengan pembagian per saluran (iklan, konten, afiliasi), target pelanggan baru, dan batas biaya per pelanggan baru. Tanyakan total dana yang tersedia bila belum saya sebutkan.' },
+      { label: 'Unit Ekonomi', ikon: '🧮', q: 'Jelaskan dan hitung unit ekonomi MAKSPRO: biaya mendapatkan satu pelanggan (CAC), nilai satu pelanggan selama berlangganan (LTV), tingkat berhenti berlangganan, dan rasio LTV:CAC. Sebutkan angka yang perlu saya isi.' },
+      { label: 'Proyeksi 12 Bulan', ikon: '📈', q: 'Buat proyeksi pendapatan, biaya, dan laba MAKSPRO 12 bulan ke depan dalam tiga skenario (hemat, wajar, optimis), mulai bulan ini. Tulis semua asumsinya dengan jelas.' },
+      { label: 'Skenario Harga', ikon: '🏷️', q: 'Bandingkan beberapa skenario harga paket bulanan dan tahunan MAKSPRO: dampaknya ke pendapatan, titik impas, dan daya tarik untuk UMKM. Pakai angka dari saya atau tandai [asumsi].' },
+      { label: 'Biaya Operasional', ikon: '🧾', q: 'Bantu saya mendata dan mengevaluasi biaya operasional bulanan MAKSPRO (server, layanan AI, domain, iklan, alat kerja, dan lainnya): mana yang wajib, mana yang bisa dihemat, dan berapa potensi penghematannya.' },
+    ],
+  },
+  {
     id: 'plano',
     nama: 'Plano',
     jabatan: 'Perencanaan & Jadwal',
@@ -189,7 +215,7 @@ export const STAF = [
       { label: 'Rencana Minggu Ini', ikon: '🗓️', q: 'Susun rencana kerja minggu ini (mulai hari ini sampai Minggu) untuk tim Kantor AI MAKSPRO dan pemilik: tujuan minggu ini, tugas per hari, siapa yang mengerjakan, dan hasil yang diharapkan.' },
       { label: 'Agenda Hari Ini', ikon: '☀️', q: 'Buat agenda kerja untuk pemilik MAKSPRO hari ini, dari pagi sampai sore, dengan 3 prioritas utama dan waktu cadangan.' },
       { label: 'Atur Prioritas', ikon: '🎯', q: 'Saya akan menempel daftar pekerjaan. Urutkan berdasarkan prioritas (mendesak & penting), beri alasan singkat, dan tandai mana yang bisa ditunda atau didelegasikan. Kalau daftarnya belum ada, tanyakan dulu dan beri contoh format yang perlu saya tulis.' },
-      { label: 'Bagi Tugas ke Tim', ikon: '👥', q: 'Bagi pekerjaan minggu ini ke Analis R&D, Makspro, Cees, Cooc, dan Pemilik. Untuk setiap karyawan AI, tulis permintaan yang siap saya tempel ke ruang kerjanya.' },
+      { label: 'Bagi Tugas ke Tim', ikon: '👥', q: 'Bagi pekerjaan minggu ini ke Analis R&D, Makspro, Cees, Cooc, Fintc, dan Pemilik. Untuk setiap karyawan AI, tulis permintaan yang siap saya tempel ke ruang kerjanya.' },
       { label: 'Rencana 90 Hari', ikon: '🧭', q: 'Pecah rencana 90 hari MAKSPRO menjadi target per bulan dan per minggu, dimulai dari minggu ini, lengkap dengan penanggung jawab dan tanda selesai.' },
       { label: 'Kalender Konten', ikon: '📆', q: 'Susun jadwal produksi konten bulan ini: kapan Cooc menulis, kapan pemilik memeriksa dan merekam, dan kapan diunggah. Sertakan tanggal dan harinya.' },
       { label: 'Agenda Rapat', ikon: '📋', q: 'Buat agenda rapat mingguan 30 menit untuk evaluasi pemasaran dan penjualan MAKSPRO: urutan pembahasan, waktu per bagian, dan keputusan yang harus diambil.' },
