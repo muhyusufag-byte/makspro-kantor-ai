@@ -24,6 +24,27 @@ Plano tidak bisa menyimpan jadwal atau mengirim pengingat: salin jadwalnya ke ka
 Fintc hanya menghitung dengan angka yang Anda tulis (atau dari Ingatan Bersama); angka yang belum ada ditandai [asumsi].
 Cukup tulis angka total, tanpa nomor rekening atau gaji per orang.
 
+## Daftar Tugas (karyawan bekerja sendiri sesuai jadwal)
+
+Di beranda, ketuk **📋 Daftar Tugas → + Tugas**, lalu isi:
+- **Tugas**: apa yang dikerjakan. Boleh di luar MAKSPRO (kondisi ekonomi, harga bahan, tren bisnis, pengetahuan umum).
+- **Dikerjakan oleh**: pilih karyawan. Pilih **Master Mind** untuk pekerjaan besar: ia membagi langkah ke karyawan lain lalu menyatukan hasilnya.
+- **Jadwal (WIB)**: sekali (tanggal + jam), setiap hari, setiap minggu (pilih harinya), atau setiap bulan (tanggal 1–28).
+- **Materi yang dibutuhkan**: bentuk hasil yang Anda mau (jumlah poin, bagian, panjang, saran tindakan, dsb.).
+- **Info terkini (opsional)**: topik berita (maks 3, pisahkan koma) yang diambil dari **Google News 3 hari terakhir** saat tugas
+  dijalankan, dan/atau tautan sumber lain (maks 5: halaman berita, RSS, situs resmi).
+
+Ketuk contoh siap pakai (📰 Ekonomi minggu ini, ☕ Harga bahan kafe, 📅 Rencana minggu, 🎬 Ide konten tren, 🧩 Laporan bulanan
+tim) untuk mengisi formulir otomatis. Tugas berjalan di server Cloudflare walaupun aplikasi ditutup. Hasilnya masuk ke tab
+**Hasil** (tanda "baru" di beranda), lengkap dengan daftar sumber yang dibaca, tombol Salin, 🔊 Dengar, dan 📌 Ingat.
+**▶ Jalankan sekarang** untuk mencoba tanpa menunggu jadwal; **Jeda** untuk menghentikan sementara.
+
+Fakta terkini hanya boleh diambil dari sumber yang dilampirkan (karyawan menyebut nama sumber dan tanggalnya). Untuk berita,
+yang terbaca adalah **judul dan ringkasan** berita, bukan isi artikel lengkap; tambahkan tautan halaman tertentu bila perlu
+isi lengkap. Bila sumber gagal diambil, karyawan menyebutkan bahwa kondisi terbaru belum bisa dipastikan. Maksimal 30 tugas
+dan 60 hasil terakhir. Penyimpanannya Durable Object `Tugas` (binding `TUGAS`, alarm, paket gratis), dibuat otomatis saat
+deploy. Setiap tugas memakai jatah AI harian yang sama dengan chat (`AI_DAILY_LIMIT`).
+
 ## Ingatan Bersama
 
 Catatan yang **dibaca semua karyawan** di setiap chat dan rapat, tersimpan di server (bukan di HP), jadi tetap ada saat
@@ -100,6 +121,7 @@ produk di `staf.js` (`PRODUK`). Bila ditanya hal di luar itu, Cees menulis bahwa
 | `public/manifest.webmanifest`, `public/icons/`, `public/sw.js` | Supaya bisa dipasang di HP sebagai aplikasi |
 | `worker.js` | Server: `/api` (cek password, kirim permintaan ke AI sesuai karyawan) dan file aplikasi |
 | `staf.js` | **Daftar karyawan**: nama, jabatan, peran, bahan pengetahuan, ikon tugas. Juga fakta produk MAKSPRO (`PRODUK`) |
+| `jadwal.js`, `sumber.js` | Daftar Tugas: hitung jadwal WIB, dan ambil berita (Google News RSS) / tautan sumber |
 | `knowledge.js` | Hasil riset pasar (dipakai Analis R&D dan Makspro). Perbarui teks dan `RND_ASOF` setiap ada riset baru |
 | `wrangler.jsonc` | Pengaturan Worker Cloudflare (nama `makspro-kantor-ai`, binding AI) |
 

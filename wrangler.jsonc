@@ -8,8 +8,9 @@
   // AI gratis dari Cloudflare (Workers AI), tanpa kunci API
   "ai": { "binding": "AI" },
   // Ingatan bersama semua karyawan: Durable Object (SQLite, paket gratis), dibuat otomatis saat deploy
-  "durable_objects": { "bindings": [{ "name": "MEM", "class_name": "Ingatan" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ingatan"] }],
+  "durable_objects": { "bindings": [{ "name": "MEM", "class_name": "Ingatan" }, { "name": "TUGAS", "class_name": "Tugas" }] },
+  // v2: Daftar Tugas terjadwal (Durable Object dengan alarm, paket gratis)
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ingatan"] }, { "tag": "v2", "new_sqlite_classes": ["Tugas"] }],
   "workers_dev": true,
   // jangan hapus secret yang diisi lewat dashboard Cloudflare saat deploy
   "keep_vars": true

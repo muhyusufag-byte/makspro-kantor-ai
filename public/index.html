@@ -96,6 +96,33 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row .btn{padding:9px 14px;font-size:14px}
 .nt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+#tg{flex:1;display:flex;flex-direction:column;min-height:0}
+#tgBody{flex:1;overflow-y:auto;padding:12px 0 28px;display:flex;flex-direction:column;gap:12px}
+.memb.tgb i{background:#e3ecfb}
+.tabs{display:flex;gap:6px;padding:10px 0 0}
+.tabs button{flex:1;border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:10px;padding:8px;font-weight:700;font-size:13.5px}
+.tabs button.on{background:var(--soft);color:var(--acc2);border-color:var(--acc)}
+.tabs em{font-style:normal;background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;font-size:11.5px;margin-left:4px}
+.tabs em:empty{display:none}
+.tgf label.lb{font-size:12.5px;font-weight:800;color:var(--ink);margin-top:4px}
+.tgf small.hn{font-size:11.5px;color:var(--mut);line-height:1.4;margin-top:-4px}
+.tgf input[type=text],.tgf input[type=date],.tgf input[type=time]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14.5px;background:#f7faf8;color:var(--ink);min-width:0}
+.tgf input[type=text]{width:100%}
+.days{display:flex;gap:5px;flex-wrap:wrap}
+.days button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.days button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ctoh{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.ctoh button{flex:none;border:1px dashed var(--acc);background:#f4fbf8;color:var(--acc2);border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.tgc,.hsc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+.tgc .hd,.hsc .hd{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.tgc .hd .ic,.hsc .hd .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex:none}
+.tgc .hd .st,.hsc .hd .st{margin-left:auto;border-radius:99px;padding:2px 9px;font-size:11.5px;background:var(--soft);color:var(--acc2)}
+.st.off{background:#eef1f0!important;color:var(--mut)!important}.st.run{background:#fff1d1!important;color:#8a5a00!important}.st.bad{background:var(--bad-bg)!important;color:var(--bad)!important}
+.tgc p,.hsc p{margin:0;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.tgc .mt,.hsc .mt{font-size:12px;color:var(--mut);line-height:1.5;overflow-wrap:anywhere}
+.hsc.baru{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.hsc .isi{border-top:1px solid var(--line);padding-top:8px;font-size:14.5px;line-height:1.55}
+.hsc .isi ul,.hsc .isi ol{padding-left:20px}.src{font-size:12px;color:var(--mut)}.src a{color:var(--acc2);overflow-wrap:anywhere}
 .nt p{margin:0;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
 .nt .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);font-weight:600}
 .chip{border-radius:99px;padding:2px 9px;font-weight:700;font-size:11.5px}
@@ -155,6 +182,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     <button class="meet" id="meet" type="button" hidden><i>💬</i><span><b>Ruang Rapat</b><small>Lempar masalah atau proyek: seluruh karyawan berdiskusi bergiliran, lalu Plano menyimpulkan solusi dan pembagian tugas.</small></span><em>›</em></button>
     <button class="k3b" id="k3Btn" type="button" hidden><i>🏢</i><span><b>Kantor 3D</b><small>Lihat tim bekerja di kantor. Ketuk karyawan untuk memberi tugas.</small></span><em>›</em></button>
     <button class="memb" id="memBtn" type="button" hidden><i>🧠</i><span><b>Ingatan Bersama</b><small>Keputusan, target, dan info yang dibaca semua karyawan</small></span><em id="memN">0</em></button>
+    <button class="memb tgb" id="tgBtn" type="button" hidden><i>📋</i><span><b>Daftar Tugas</b><small id="tgHome">Tulis tugas dan jadwalnya; karyawan mengerjakan sendiri</small></span><em id="tgN">0</em></button>
     <nav class="team" id="team" aria-label="Karyawan"></nav>
     <p class="note">Karyawan AI tidak bisa mengirim pesan atau memposting apa pun sendiri, dan tidak memakai data bisnis pengguna MAKSPRO.</p>
   </main>
@@ -172,6 +200,37 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     </div>
     <div id="log" aria-live="polite"></div>
     <form id="f"><label for="q" hidden>Permintaan</label><textarea id="q" rows="1" maxlength="3000" placeholder="Tulis permintaan…"></textarea><button class="btn" id="sd" type="submit">Kirim</button></form>
+  </section>
+  <section id="tg" hidden>
+    <div class="bar">
+      <button class="back" type="button" id="tgBk">← Tim</button>
+      <div class="who"><i style="background:#e3ecfb">📋</i><div><b>Daftar Tugas</b><small id="tgSub">Dikerjakan karyawan sesuai jadwal (WIB)</small></div></div>
+      <button class="lnk" type="button" id="tgNew">+ Tugas</button>
+    </div>
+    <div class="tabs"><button type="button" id="tabT" class="on">Tugas</button><button type="button" id="tabH">Hasil<em id="tgHN"></em></button></div>
+    <div id="tgBody">
+      <form class="mf tgf" id="tgF" hidden>
+        <div class="ctoh" id="tfC" aria-label="Contoh tugas"></div>
+        <label class="lb" for="tfP">Tugas</label>
+        <textarea id="tfP" maxlength="2000" placeholder="Contoh: Rangkum kondisi ekonomi Indonesia minggu ini dan dampaknya bagi UMKM kafe."></textarea>
+        <label class="lb" for="tfS">Dikerjakan oleh</label>
+        <select id="tfS"></select>
+        <label class="lb" for="tfJ">Jadwal (WIB)</label>
+        <div class="row"><select id="tfJ"><option value="sekali">Sekali</option><option value="harian">Setiap hari</option><option value="mingguan">Setiap minggu</option><option value="bulanan">Setiap bulan</option></select>
+          <input type="date" id="tfD" aria-label="Tanggal"><select id="tfT" aria-label="Tanggal setiap bulan"></select><input type="time" id="tfW" value="07:00" aria-label="Jam"></div>
+        <div class="days" id="tfH" role="group" aria-label="Hari"></div>
+        <label class="lb" for="tfM">Materi yang dibutuhkan</label>
+        <textarea id="tfM" maxlength="1500" placeholder="Contoh: ringkasan 5 poin, angka penting beserta sumbernya, peluang & risiko untuk UMKM, 3 saran tindakan."></textarea>
+        <label class="lb" for="tfB">Info terkini (opsional)</label>
+        <input type="text" id="tfB" maxlength="250" placeholder="Topik berita: ekonomi Indonesia, harga kopi, suku bunga BI">
+        <small class="hn">Diambil otomatis dari Google News 3 hari terakhir saat tugas dijalankan. Maksimal 3 topik, pisahkan dengan koma.</small>
+        <textarea id="tfU" rows="2" placeholder="Tautan sumber lain (satu per baris, maks 5): halaman berita, RSS, atau situs resmi"></textarea>
+        <div class="msg" id="tfE" hidden></div>
+        <div class="row"><button class="btn" type="submit" id="tfOk">Simpan tugas</button><button class="mini" type="button" id="tfNo">Batal</button></div>
+      </form>
+      <div id="tgList"></div>
+      <div id="hsList" hidden></div>
+    </div>
   </section>
   <section id="mem" hidden>
     <div class="bar">
@@ -223,7 +282,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
         if(r.status===401){var e=new Error(j.error||"Password salah.");e.unauth=true;throw e}
         if(!j.ok)throw new Error(j.error||"Gagal");return j})});
   }
-  function show(v){$("gate").hidden=v!=="gate";$("home").hidden=v!=="home";$("desk").hidden=v!=="desk";$("mem").hidden=v!=="mem";$("office").hidden=v!=="office";if(v!=="office"&&K3)K3.hide();
+  function show(v){$("gate").hidden=v!=="gate";$("home").hidden=v!=="home";$("desk").hidden=v!=="desk";$("mem").hidden=v!=="mem";$("tg").hidden=v!=="tg";if(v!=="tg")tgStop();$("office").hidden=v!=="office";if(v!=="office"&&K3)K3.hide();
     if(v==="gate")setTimeout(function(){$("gk").focus()},0)}
   function gate(m){show("gate");$("gm").textContent=m||""}
 
@@ -232,8 +291,8 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     TEAM.forEach(function(s){var b=el("button","pp");b.type="button";b.dataset.id=s.id;
       var i=el("i",null,s.ikon);i.style.background=s.warna;b.appendChild(i);b.appendChild(el("b",null,s.nama));b.appendChild(el("span",null,s.jabatan));
       b.appendChild(el("em",null,s.tugas.length+" tugas cepat"));t.appendChild(b)})}
-  function load(j){if(j.asof)$("asof").textContent=j.asof;if(Array.isArray(j.staf)){TEAM=j.staf;renderTeam();$("meet").hidden=TEAM.length<2;$("memBtn").hidden=false;$("k3Btn").hidden=false;memLoad();
-    var h=location.hash.slice(1);if(h==="ingatan")$("memBtn").click();else if(h==="kantor3d")openOffice();else if(h&&find(h)&&!cur)openDesk(h)}}
+  function load(j){if(j.asof)$("asof").textContent=j.asof;if(Array.isArray(j.staf)){TEAM=j.staf;renderTeam();$("meet").hidden=TEAM.length<2;$("memBtn").hidden=false;$("k3Btn").hidden=false;$("tgBtn").hidden=false;memLoad();tgLoad();
+    var h=location.hash.slice(1);if(h==="ingatan")$("memBtn").click();else if(h==="tugas")openTg();else if(h==="kantor3d")openOffice();else if(h&&find(h)&&!cur)openDesk(h)}}
   function find(id){if(id==="grup")return TEAM.length?GRP:null;for(var i=0;i<TEAM.length;i++)if(TEAM[i].id===id)return TEAM[i];return null}
   addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h&&find(h)&&(!cur||cur.id!==h)&&!busy)openDesk(h);else if(!h&&cur&&!busy){backTo="home";closeDesk()}});
   $("meet").onclick=function(){openDesk("grup")};
@@ -361,6 +420,79 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
   $("memBk").onclick=function(){closeDesk()};
   $("memF").onsubmit=function(ev){ev.preventDefault();var v=$("memT").value.trim();if(!v)return;memErr("");
     memCall({op:"memadd",t:v,kat:$("memK").value}).then(function(){$("memT").value=""}).catch(function(x){memErr(x.message)})};
+
+  /* ---- Daftar Tugas: ditulis pemilik, dikerjakan karyawan sendiri di server sesuai jadwal ---- */
+  var TG={tugas:[],hasil:[]},TGtab="t",TGedit=null,TGpoll=0,TGhari=[1],HRs=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],HRl=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  var CONTOH=[
+    {l:"📰 Ekonomi minggu ini",staf:"rnd",p:"Rangkum kondisi ekonomi Indonesia minggu ini dan dampaknya bagi UMKM (kafe, resto, toko) serta bagi MAKSPRO.",m:"Ringkasan 5 poin, angka penting beserta sumber dan tanggalnya, peluang & risiko untuk UMKM, dan 3 saran tindakan untuk MAKSPRO.",j:{tipe:"mingguan",hari:[1],jam:"07:00"},b:"ekonomi Indonesia, daya beli UMKM, suku bunga Bank Indonesia"},
+    {l:"☕ Harga bahan kafe",staf:"fintc",p:"Pantau berita harga bahan baku kafe (kopi, susu, gula) dan perkirakan dampaknya pada HPP menu.",m:"Perubahan harga beserta sumber dan tanggalnya, dampak ke HPP secangkir kopi (tandai [asumsi]), dan saran untuk pemilik kafe.",j:{tipe:"mingguan",hari:[4],jam:"08:00"},b:"harga kopi, harga susu, harga gula"},
+    {l:"📅 Rencana minggu",staf:"plano",p:"Susun rencana kerja minggu ini untuk pemilik dan tim Kantor AI MAKSPRO berdasarkan Ingatan Bersama.",m:"Tujuan minggu ini, tugas per hari dengan penanggung jawab, dan 3 prioritas utama.",j:{tipe:"mingguan",hari:[1],jam:"06:30"},b:""},
+    {l:"🎬 Ide konten tren",staf:"cooc",p:"Buat 5 ide konten Instagram/TikTok MAKSPRO yang mengikuti berita dan tren bisnis terbaru.",m:"Untuk tiap ide: judul, hook 3 detik pertama, inti pesan, dan caption singkat.",j:{tipe:"mingguan",hari:[2,5],jam:"09:00"},b:"tren bisnis UMKM, usaha kuliner"},
+    {l:"🧩 Laporan bulanan tim",staf:"mastermind",p:"Buat laporan bulanan: ringkasan kondisi pasar, evaluasi pemasaran, dan rencana bulan depan untuk MAKSPRO.",m:"Satu paket: ringkasan pasar dengan sumber, evaluasi, rencana bulan depan per karyawan, dan keputusan yang dibutuhkan dari pemilik.",j:{tipe:"bulanan",tanggal:1,jam:"08:00"},b:"ekonomi Indonesia, UMKM digital"}
+  ];
+  var fmtW=function(ms,o){try{return new Intl.DateTimeFormat("id-ID",Object.assign({timeZone:"Asia/Jakarta"},o)).format(new Date(ms))}catch(e){return new Date(ms).toLocaleString()}};
+  function wkt(ms){return fmtW(ms,{weekday:"short",day:"numeric",month:"short"})+" "+fmtW(ms,{hour:"2-digit",minute:"2-digit"})}
+  function teksJadwal(j){var jam=j.jam.replace(":",".");if(j.tipe==="sekali"){var p=j.tgl.split("-");return "Sekali, "+fmtW(Date.UTC(+p[0],p[1]-1,+p[2],5),{weekday:"long",day:"numeric",month:"long",year:"numeric"})+", "+jam}
+    if(j.tipe==="harian")return "Setiap hari, "+jam;if(j.tipe==="mingguan")return (j.hari.length===7?"Setiap hari":j.hari.length===5&&j.hari.join()==="1,2,3,4,5"?"Hari kerja (Sen–Jum)":"Setiap "+j.hari.map(function(h){return HRl[h]}).join(", "))+", "+jam;
+    return "Setiap tanggal "+j.tanggal+", "+jam}
+  function setTG(j,diam){var sig=JSON.stringify([j.tugas,j.hasil]),sama=sig===TG.sig;TG.sig=sig;TG.tugas=j.tugas||[];TG.hasil=j.hasil||[];var baru=TG.hasil.filter(function(h){return !h.dibaca}).length;
+    $("tgN").textContent=baru?baru+" baru":TG.tugas.length;$("tgN").style.background=baru?"var(--acc)":"";$("tgN").style.color=baru?"#fff":"";$("tgHN").textContent=baru||"";
+    var akt=TG.tugas.filter(function(t){return t.aktif}).length;$("tgHome").textContent=TG.tugas.length?akt+" tugas aktif"+(baru?" · "+baru+" hasil baru":""):"Tulis tugas dan jadwalnya; karyawan mengerjakan sendiri";
+    TG.tugas.forEach(function(t){if(t.jalan)stat(t.staf,"kerja","tugas terjadwal");else{var s=STATUS[t.staf];if(s&&s.t==="tugas terjadwal")stat(t.staf,"idle")}});
+    if(!$("tg").hidden&&!diam&&!sama)renderTg();tgPoll()}
+  function tgErr(m){var e=$("tfE");e.hidden=!m;e.textContent=m||""}
+  function tgCall(b){return api(b).then(function(j){setTG(j);return j})}
+  function tgLoad(){return tgCall({op:"tg"}).catch(function(){})}
+  function tgStop(){clearTimeout(TGpoll);TGpoll=0}
+  function tgPoll(){tgStop();if($("tg").hidden)return;var run=TG.tugas.some(function(t){return t.jalan||t.antri});if(run)TGpoll=setTimeout(tgLoad,6000)}
+  function openTg(){cur=null;show("tg");renderTg();tgLoad();try{history.replaceState(null,"","#tugas")}catch(e){}}
+  function tab(t){TGtab=t;$("tabT").classList.toggle("on",t==="t");$("tabH").classList.toggle("on",t==="h");renderTg()}
+  function statusTg(t){if(t.jalan)return ["⏳ Sedang dikerjakan","run"];if(t.antri)return ["⏳ Antre","run"];if(t.aktif)return ["Aktif",""];if(t.jadwal.tipe==="sekali"&&t.terakhir)return ["Selesai","off"];return ["Dijeda","off"]}
+  function icon(sid){var s=find(sid)||{ikon:"👤",warna:"#eee",nama:sid};var i=el("span","ic",s.ikon);i.style.background=s.warna;return [i,s]}
+  function renderTg(){var L=$("tgList"),HL=$("hsList");L.hidden=TGtab!=="t";HL.hidden=TGtab!=="h";$("tgF").hidden=TGtab!=="t"||!TGedit;
+    if(TGtab==="t"){L.textContent="";
+      if(!TG.tugas.length&&!TGedit){var e=el("div","empty");e.appendChild(el("p",null,"Belum ada tugas. Ketuk + Tugas, tulis tugasnya, pilih karyawan dan jadwalnya. Karyawan mengerjakan sendiri, hasilnya muncul di tab Hasil."));var b=el("button","btn","+ Buat tugas pertama");b.type="button";b.onclick=function(){formTg(null)};e.appendChild(b);L.appendChild(e)}
+      TG.tugas.forEach(function(t){var c=el("div","tgc"),hd=el("div","hd"),ic=icon(t.staf),st=statusTg(t);hd.appendChild(ic[0]);hd.appendChild(document.createTextNode(ic[1].nama));hd.appendChild(el("span","st "+st[1],st[0]));c.appendChild(hd);
+        c.appendChild(el("p",null,t.perintah.length>220?t.perintah.slice(0,217)+"…":t.perintah));
+        var mt="🗓 "+teksJadwal(t.jadwal)+(t.aktif&&t.next?" · berikutnya "+wkt(t.next):"");if(t.topik)mt+="\n📰 "+t.topik;if(t.urls&&t.urls.length)mt+="\n🔗 "+t.urls.length+" tautan sumber";
+        if(t.terakhir)mt+="\nTerakhir: "+wkt(t.terakhir.waktu)+(t.terakhir.ok?" ✓":" ✗ gagal");var m=el("div","mt");m.style.whiteSpace="pre-line";m.textContent=mt;c.appendChild(m);
+        var a=el("div","acts2"),run=el("button","cp","▶ Jalankan sekarang"),tog=el("button","cp",t.aktif?"⏸ Jeda":"⏵ Aktifkan"),ed=el("button","cp","Ubah"),del=el("button","cp","Hapus");[run,tog,ed,del].forEach(function(x){x.type="button";a.appendChild(x)});del.style.color="var(--bad)";
+        run.disabled=!!(t.jalan||t.antri);if(st[0]==="Selesai")tog.hidden=true;
+        run.onclick=function(){run.disabled=true;vUnlock();tgCall({op:"tgjalan",id:t.id}).catch(function(x){alert(x.message)})};
+        tog.onclick=function(){tog.disabled=true;tgCall({op:"tgaktif",id:t.id,aktif:!t.aktif}).catch(function(x){tog.disabled=false;alert(x.message)})};
+        ed.onclick=function(){formTg(t)};
+        del.onclick=function(){if(!del.dataset.sure){del.dataset.sure=1;del.textContent="Yakin hapus?";return}del.disabled=true;tgCall({op:"tghapus",id:t.id}).catch(function(x){alert(x.message)})};
+        c.appendChild(a);L.appendChild(c)})}
+    else{HL.textContent="";
+      if(!TG.hasil.length)HL.appendChild(el("p","empty","Belum ada hasil. Hasil tugas muncul di sini setelah karyawan mengerjakannya (sesuai jadwal, atau ketuk ▶ Jalankan sekarang)."));
+      TG.hasil.forEach(function(h){var c=el("div","hsc"+(h.dibaca?"":" baru")),hd=el("div","hd"),ic=icon(h.staf);hd.appendChild(ic[0]);hd.appendChild(document.createTextNode(ic[1].nama+" · "+wkt(h.waktu)));
+        hd.appendChild(el("span","st "+(h.ok?(h.dibaca?"off":""):"bad"),h.ok?(h.dibaca?"Dibaca":"Baru"):"Gagal"));c.appendChild(hd);
+        var j=el("p");j.appendChild(el("b",null,h.judul));c.appendChild(j);var cu=el("div","mt",h.cuplikan+(h.cuplikan.length>=180?"…":""));c.appendChild(cu);
+        var a=el("div","acts2"),op=el("button","cp","Buka hasil"),del=el("button","cp","Hapus");op.type=del.type="button";del.style.color="var(--bad)";a.appendChild(op);a.appendChild(del);c.appendChild(a);
+        op.onclick=function(){if(c.querySelector(".isi")){c.querySelector(".isi").remove();op.textContent="Buka hasil";return}op.disabled=true;
+          api({op:"tghasil",id:h.id}).then(function(r){op.disabled=false;op.textContent="Tutup";cu.remove();var x=r.isi,box=el("div","isi");box.innerHTML=md(x.t);
+            if(x.oleh&&x.oleh.length)box.appendChild(el("p","src","Dikerjakan bersama: "+x.oleh.map(function(o){return (find(o)||{nama:o}).nama}).join(", ")+"."));
+            if(x.sumber&&x.sumber.length){var s=el("div","src");s.appendChild(el("b",null,"Sumber yang dibaca: "));var ul=el("ul");x.sumber.forEach(function(q){var li=el("li");if(/^https?:/.test(q.url||"")){var aa=el("a",null,q.judul||q.url);aa.href=q.url;aa.target="_blank";aa.rel="noopener noreferrer";li.appendChild(aa)}else li.textContent=q.judul;ul.appendChild(li)});s.appendChild(ul);box.appendChild(s)}
+            if(x.gagal&&x.gagal.length)box.appendChild(el("p","src","Tidak berhasil diambil: "+x.gagal.join(", ")+"."));
+            c.insertBefore(box,a);if(x.ok)tools(c,x.t,x.staf);c.classList.remove("baru");setTG(r,true)}).catch(function(e){op.disabled=false;alert(e.message)})};
+        del.onclick=function(){if(!del.dataset.sure){del.dataset.sure=1;del.textContent="Yakin hapus?";return}del.disabled=true;tgCall({op:"tghasilhapus",id:h.id}).catch(function(x){alert(x.message)})};
+        HL.appendChild(c)})}}
+  function hariUI(){var H=$("tfH");H.textContent="";[1,2,3,4,5,6,0].forEach(function(d){var b=el("button",TGhari.indexOf(d)>=0?"on":"",HRs[d]);b.type="button";b.onclick=function(){var k=TGhari.indexOf(d);if(k>=0)TGhari.splice(k,1);else TGhari.push(d);hariUI()};H.appendChild(b)})}
+  function jadwalUI(){var v=$("tfJ").value;$("tfD").hidden=v!=="sekali";$("tfT").hidden=v!=="bulanan";$("tfH").hidden=v!=="mingguan";if(v==="mingguan")hariUI()}
+  function isiForm(t){$("tfP").value=t.perintah||"";$("tfS").value=t.staf||"rnd";$("tfM").value=t.materi||"";$("tfB").value=t.topik||"";$("tfU").value=(t.urls||[]).join("\n");
+    var j=t.jadwal||{tipe:"harian",jam:"07:00"};$("tfJ").value=j.tipe;$("tfW").value=j.jam||"07:00";TGhari=(j.hari||[1]).slice();$("tfT").value=String(j.tanggal||1);
+    $("tfD").value=j.tgl||fmtW(Date.now()+864e5,{year:"numeric",month:"2-digit",day:"2-digit"}).split("/").reverse().join("-");jadwalUI()}
+  function formTg(t){TGedit=t||{};if(TGtab!=="t")tab("t");tgErr("");
+    var S=$("tfS");S.textContent="";TEAM.forEach(function(s){var o=el("option",null,s.ikon+" "+s.nama+" · "+s.jabatan);o.value=s.id;S.appendChild(o)});
+    if(!$("tfT").options.length)for(var d=1;d<=28;d++){var o=el("option",null,"Tgl "+d);o.value=String(d);$("tfT").appendChild(o)}
+    var C=$("tfC");C.textContent="";C.hidden=!!t;if(!t)CONTOH.forEach(function(x){if(!find(x.staf))return;var b=el("button",null,x.l);b.type="button";b.onclick=function(){isiForm({perintah:x.p,staf:x.staf,materi:x.m,topik:x.b,jadwal:x.j})};C.appendChild(b)});
+    isiForm(t||{staf:"rnd",jadwal:{tipe:"harian",jam:"07:00"}});$("tfOk").textContent=t?"Simpan perubahan":"Simpan tugas";renderTg();$("tgBody").scrollTop=0;setTimeout(function(){$("tfP").focus()},0)}
+  $("tgBtn").onclick=openTg;$("tgBk").onclick=function(){TGedit=null;show("home");tgLoad();try{history.replaceState(null,"",location.pathname)}catch(e){}};
+  $("tgNew").onclick=function(){formTg(null)};$("tabT").onclick=function(){tab("t")};$("tabH").onclick=function(){tab("h")};
+  $("tfJ").onchange=jadwalUI;$("tfNo").onclick=function(){TGedit=null;renderTg()};
+  $("tgF").onsubmit=function(ev){ev.preventDefault();tgErr("");var v=$("tfJ").value,j={tipe:v,jam:$("tfW").value};if(v==="sekali")j.tgl=$("tfD").value;if(v==="mingguan")j.hari=TGhari.slice();if(v==="bulanan")j.tanggal=+$("tfT").value;
+    var body={op:"tgsimpan",tugas:{id:TGedit&&TGedit.id||"",perintah:$("tfP").value,staf:$("tfS").value,jadwal:j,materi:$("tfM").value,topik:$("tfB").value,urls:$("tfU").value.split(/\s+/).filter(Boolean)}};
+    $("tfOk").disabled=true;tgCall(body).then(function(){TGedit=null;renderTg()},function(e){tgErr(e.message)}).then(function(){$("tfOk").disabled=false})};
 
   /* ---- Kantor 3D (dimuat hanya saat dibuka) ---- */
   function renderChips(){var c=$("chips");if(!c||$("office").hidden)return;c.textContent="";
