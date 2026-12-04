@@ -24,6 +24,19 @@ Plano tidak bisa menyimpan jadwal atau mengirim pengingat: salin jadwalnya ke ka
 Fintc hanya menghitung dengan angka yang Anda tulis (atau dari Ingatan Bersama); angka yang belum ada ditandai [asumsi].
 Cukup tulis angka total, tanpa nomor rekening atau gaji per orang.
 
+## Lampiran, bicara, dan notifikasi
+
+- **📎 Lampiran** (di setiap chat karyawan, Ruang Rapat, dan Master Mind): maksimal 3 file per pesan, masing-masing
+  maks 6 MB. **PDF, Excel (xlsx/xls/ods), Word (docx/odt)** dibaca oleh Workers AI *toMarkdown*; **CSV/teks** dibaca
+  langsung; **foto** (nota, laporan, tangkapan layar) disalin teks dan angkanya oleh model AI bergambar. Hasil bacaan
+  (maks 60.000 huruf per file) dikirim bersama permintaan Anda; isi file tidak disimpan di server maupun di riwayat chat.
+  Untuk data dashboard MAKSPRO (mis. KOPI LABUAN): unduh laporan Excel/PDF dari dashboard lalu lampirkan.
+- **🎤 Bicara**: ketuk mikrofon lalu bicara; teks masuk ke kolom chat atau kolom Tugas. Memakai pengenal suara bawaan
+  browser (di Chrome, suara diproses oleh Google). Izinkan mikrofon saat diminta.
+- **🔔 Notifikasi HP**: di **Daftar Tugas**, ketuk **Aktifkan** (lalu **Kirim tes**). Setiap hasil tugas terjadwal yang selesai
+  dikirim sebagai notifikasi; ketuk notifikasinya untuk membuka hasil. Di iPhone, pasang aplikasi ke Layar Utama dulu.
+  Kunci notifikasi (VAPID) dibuat otomatis dan disimpan di Durable Object `Tugas`; tidak perlu mengisi apa pun.
+
 ## Daftar Tugas (karyawan bekerja sendiri sesuai jadwal)
 
 Di beranda, ketuk **📋 Daftar Tugas → + Tugas**, lalu isi:
@@ -121,6 +134,7 @@ produk di `staf.js` (`PRODUK`). Bila ditanya hal di luar itu, Cees menulis bahwa
 | `public/manifest.webmanifest`, `public/icons/`, `public/sw.js` | Supaya bisa dipasang di HP sebagai aplikasi |
 | `worker.js` | Server: `/api` (cek password, kirim permintaan ke AI sesuai karyawan) dan file aplikasi |
 | `staf.js` | **Daftar karyawan**: nama, jabatan, peran, bahan pengetahuan, ikon tugas. Juga fakta produk MAKSPRO (`PRODUK`) |
+| `push.js` | Notifikasi HP (Web Push, disalin dari MAKSPRO) |
 | `jadwal.js`, `sumber.js` | Daftar Tugas: hitung jadwal WIB, dan ambil berita (Google News RSS) / tautan sumber |
 | `knowledge.js` | Hasil riset pasar (dipakai Analis R&D dan Makspro). Perbarui teks dan `RND_ASOF` setiap ada riset baru |
 | `wrangler.jsonc` | Pengaturan Worker Cloudflare (nama `makspro-kantor-ai`, binding AI) |

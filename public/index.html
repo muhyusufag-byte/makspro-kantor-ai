@@ -76,6 +76,18 @@ button{cursor:pointer}
 #f{display:flex;gap:8px;align-items:flex-end;padding:10px 0 max(14px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 #q{flex:1;min-width:0;resize:none;max-height:150px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;background:#fff;color:var(--ink)}
 #q:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.ib{width:42px;height:45px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:18px;flex:none;padding:0;display:grid;place-items:center}
+.ib.sm{width:36px;height:32px;font-size:15px;border-radius:9px}
+.ib.on{background:var(--bad-bg);border-color:var(--bad);animation:dengar 1.2s ease-in-out infinite}
+@keyframes dengar{50%{box-shadow:0 0 0 5px rgba(180,35,27,.15)}}
+.att{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px}
+.chipf{display:flex;align-items:center;gap:6px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 6px 5px 9px;font-size:12.5px}
+.chipf b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.chipf small{color:var(--mut);font-weight:600;white-space:nowrap}.chipf.bad small{color:var(--bad);white-space:normal}
+.chipf button{border:0;background:#eef1f0;border-radius:7px;width:24px;height:24px;font-size:12px;color:var(--mut);flex:none}
+.lbr{justify-content:space-between;margin-top:4px}
+.pbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 11px;font-size:13px;font-weight:600;color:var(--ink)}
+.pbar span{flex:1;min-width:160px;line-height:1.4}.pbar .cp{margin:0}
 #f .btn{padding:11px 16px}
 button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .meet{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,#1f6feb,#0e7a5e);box-shadow:0 8px 22px rgba(14,122,94,.22)}
@@ -199,7 +211,13 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
       <button class="cp" type="button" id="vSpd" title="Kecepatan suara">1×</button>
     </div>
     <div id="log" aria-live="polite"></div>
-    <form id="f"><label for="q" hidden>Permintaan</label><textarea id="q" rows="1" maxlength="3000" placeholder="Tulis permintaan…"></textarea><button class="btn" id="sd" type="submit">Kirim</button></form>
+    <div class="att" id="att" hidden></div>
+    <form id="f"><label for="q" hidden>Permintaan</label>
+      <button class="ib" type="button" id="atB" title="Lampirkan file atau foto" aria-label="Lampirkan file atau foto">📎</button>
+      <input type="file" id="atF" multiple hidden accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.md,.json,.docx,.odt,.numbers">
+      <textarea id="q" rows="1" maxlength="3000" placeholder="Tulis permintaan…"></textarea>
+      <button class="ib" type="button" id="mic" title="Bicara" aria-label="Bicara" hidden>🎤</button>
+      <button class="btn" id="sd" type="submit">Kirim</button></form>
   </section>
   <section id="tg" hidden>
     <div class="bar">
@@ -209,9 +227,10 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     </div>
     <div class="tabs"><button type="button" id="tabT" class="on">Tugas</button><button type="button" id="tabH">Hasil<em id="tgHN"></em></button></div>
     <div id="tgBody">
+      <div class="pbar" id="pbar" hidden><span id="pTx">🔔 Beri tahu saya saat hasil tugas siap</span><button class="cp" type="button" id="pOn">Aktifkan</button><button class="cp" type="button" id="pTes" hidden>Kirim tes</button></div>
       <form class="mf tgf" id="tgF" hidden>
         <div class="ctoh" id="tfC" aria-label="Contoh tugas"></div>
-        <label class="lb" for="tfP">Tugas</label>
+        <div class="row lbr"><label class="lb" for="tfP">Tugas</label><button class="ib sm" type="button" id="micT" title="Bicara" aria-label="Isi tugas dengan suara" hidden>🎤</button></div>
         <textarea id="tfP" maxlength="2000" placeholder="Contoh: Rangkum kondisi ekonomi Indonesia minggu ini dan dampaknya bagi UMKM kafe."></textarea>
         <label class="lb" for="tfS">Dikerjakan oleh</label>
         <select id="tfS"></select>
@@ -294,7 +313,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
   function load(j){if(j.asof)$("asof").textContent=j.asof;if(Array.isArray(j.staf)){TEAM=j.staf;renderTeam();$("meet").hidden=TEAM.length<2;$("memBtn").hidden=false;$("k3Btn").hidden=false;$("tgBtn").hidden=false;memLoad();tgLoad();
     var h=location.hash.slice(1);if(h==="ingatan")$("memBtn").click();else if(h==="tugas")openTg();else if(h==="kantor3d")openOffice();else if(h&&find(h)&&!cur)openDesk(h)}}
   function find(id){if(id==="grup")return TEAM.length?GRP:null;for(var i=0;i<TEAM.length;i++)if(TEAM[i].id===id)return TEAM[i];return null}
-  addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h&&find(h)&&(!cur||cur.id!==h)&&!busy)openDesk(h);else if(!h&&cur&&!busy){backTo="home";closeDesk()}});
+  addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h==="tugas"&&$("tg").hidden&&!busy)return openTg();if(h&&find(h)&&(!cur||cur.id!==h)&&!busy)openDesk(h);else if(!h&&cur&&!busy){backTo="home";closeDesk()}});
   $("meet").onclick=function(){openDesk("grup")};
   $("team").onclick=function(ev){var b=ev.target.closest("[data-id]");if(b)openDesk(b.dataset.id)};
 
@@ -327,18 +346,19 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     box.appendChild(g);$("log").appendChild(box)}
   function openDesk(id,from){cur=find(id);if(!cur)return;backTo=from||"home";H=[];if(RUN&&RUN.id===id)H=RUN.arr;else try{var hv=JSON.parse(localStorage.getItem(HK+id)||"[]");if(Array.isArray(hv))H=hv.filter(function(m){return m&&(m.r==="u"||m.r==="a")&&m.t}).slice(-40)}catch(e){}
     $("dIc").textContent=cur.ikon;$("dIc").style.background=cur.warna;$("dNm").textContent=cur.nama;$("dJb").textContent=cur.jabatan;
-    $("q").placeholder=cur.id==="grup"?"Tulis masalah atau arahan…":cur.id==="mastermind"?"Tulis tujuan atau revisi…":cur.id==="cees"?"Tempel pesan calon pelanggan…":cur.id==="plano"?"Tempel tugas & tenggatnya…":"Tulis permintaan untuk "+cur.nama+"…";
-    $("log").textContent="";intro();H.forEach(function(m){add(m.r,m.t,m.s,m.end,m.lbl)});if(RUN&&RUN.id===id)$("log").appendChild(el("p","hint","⏳ Tim masih bekerja; hasil berikutnya muncul di sini."));show("desk");setBusy(busy);vUI();
+    $("q").placeholder=cur.id==="grup"?"Tulis masalah/arahan…":cur.id==="mastermind"?"Tulis tujuan/revisi…":cur.id==="cees"?"Tempel pesan pelanggan…":cur.id==="plano"?"Tugas & tenggatnya…":"Tulis untuk "+cur.nama+"…";
+    ATT=[];renderAtt();if(REC)REC.stop();$("log").textContent="";intro();H.forEach(function(m){add(m.r,m.t,m.s,m.end,m.lbl)});if(RUN&&RUN.id===id)$("log").appendChild(el("p","hint","⏳ Tim masih bekerja; hasil berikutnya muncul di sini."));show("desk");setBusy(busy);vUI();
     try{history.replaceState(null,"","#"+id)}catch(e){}}
   function closeDesk(){cur=null;if(backTo==="office"){backTo="home";return openOffice()}show("home");try{history.replaceState(null,"",location.pathname)}catch(e){}}
   function here(G){return cur&&G&&cur.id===G.id}
   function stat(id,s,t){if(!id)return;if(s==="idle")delete STATUS[id];else STATUS[id]={s:s,t:t||""};renderChips()}
   function idleAll(){STATUS={};renderChips()}
-  function setBusy(v){busy=v;var m=v&&meeting&&cur&&(cur.id==="grup"||cur.id==="mastermind");$("sd").disabled=v&&!m;$("sd").textContent=m?"Hentikan":v?"Menunggu…":"Kirim";Array.prototype.forEach.call(document.querySelectorAll(".tk"),function(x){x.disabled=v})}
-  function ask(q){q=String(q||"").trim();if(!q||busy||!cur)return;if(cur.id==="grup")return rapat(q);if(cur.id==="mastermind")return orkestra(q);var who=cur;
-    var HH=H,hist=H.slice(-6);add("u",q);var b=add("a","");b.innerHTML='<span class="thk">'+esc(who.nama)+' sedang mengerjakan…</span>';setBusy(true);stat(who.id,"kerja");
-    HH.push({r:"u",t:q});keep(who.id,HH);RUN={id:who.id,arr:HH};
-    api({op:"ask",staf:who.id,q:q,history:hist}).then(function(j){
+  function setBusy(v){busy=v;var m=v&&meeting&&cur&&(cur.id==="grup"||cur.id==="mastermind");$("sd").disabled=v&&!m||!v&&(ATT||[]).some(function(a){return a.st==="baca"});$("sd").textContent=m?"Hentikan":v?"Menunggu…":"Kirim";Array.prototype.forEach.call(document.querySelectorAll(".tk"),function(x){x.disabled=v})}
+  function ask(q){q=String(q||"").trim();if(busy||!cur)return;var L=takeAtt(q);if(L){q=L.q}if(!q)return;if(REC)REC.stop();
+    if(cur.id==="grup")return rapat(q,L);if(cur.id==="mastermind")return orkestra(q,L);var who=cur,lamp=L?L.lamp:null,qq=L?L.tampil:q;
+    var HH=H,hist=H.slice(-6);add("u",qq);var b=add("a","");b.innerHTML='<span class="thk">'+esc(who.nama)+' sedang mengerjakan…</span>';setBusy(true);stat(who.id,"kerja");
+    HH.push({r:"u",t:qq});keep(who.id,HH);RUN={id:who.id,arr:HH};
+    api({op:"ask",staf:who.id,q:q,history:hist,lampiran:lamp}).then(function(j){
         HH.push({r:"a",t:j.a});keep(who.id,HH);
         if(!here(who))return;if(!b.isConnected){b=add("a",j.a,who.id);return}b.innerHTML=md(j.a);tools(b.parentNode,j.a,who.id);
         if(j.cut)b.appendChild(el("div","msg","Jawaban terpotong. Minta lanjutannya atau persempit permintaan."))})
@@ -421,6 +441,58 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
   $("memF").onsubmit=function(ev){ev.preventDefault();var v=$("memT").value.trim();if(!v)return;memErr("");
     memCall({op:"memadd",t:v,kat:$("memK").value}).then(function(){$("memT").value=""}).catch(function(x){memErr(x.message)})};
 
+  /* ---- lampiran: file/foto dibaca server menjadi teks, lalu ikut dikirim bersama permintaan ---- */
+  var ATT=[],ATT_MAX=3;
+  function attIcon(f){return /^image\//.test(f.type)?"🖼️":/\.pdf$/i.test(f.name)?"📕":/\.(xlsx?|xlsm|ods|csv|tsv|numbers)$/i.test(f.name)?"📊":"📄"}
+  function renderAtt(){var A=$("att");A.textContent="";A.hidden=!ATT.length;
+    ATT.forEach(function(a){var c=el("div","chipf"+(a.st==="err"?" bad":""));c.appendChild(el("span",null,a.ikon));c.appendChild(el("b",null,a.nama));
+      c.appendChild(el("small",null,a.st==="baca"?"membaca…":a.st==="err"?a.err:a.huruf.toLocaleString("id-ID")+" huruf"+(a.potong?", sebagian":"")+" ✓"));
+      var x=el("button",null,"✕");x.type="button";x.setAttribute("aria-label","Hapus lampiran "+a.nama);x.onclick=function(){ATT=ATT.filter(function(y){return y!==a});renderAtt()};c.appendChild(x);A.appendChild(c)});
+    setBusy(busy)}
+  function b64(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
+  function kecilkan(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){var r=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.85).split(",")[1])};
+    im.onerror=function(){URL.revokeObjectURL(u);no(new Error("foto tidak bisa dibuka"))};im.src=u})}
+  function lampirkan(files){var fs=Array.prototype.slice.call(files);if(ATT.length+fs.length>ATT_MAX)alert("Maksimal "+ATT_MAX+" lampiran per pesan.");
+    fs.slice(0,ATT_MAX-ATT.length).forEach(function(f){var img=/^image\//.test(f.type),a={nama:f.name||"foto.jpg",ikon:attIcon(f),st:"baca"};ATT.push(a);renderAtt();
+      if(f.size>6e6){a.st="err";a.err="terlalu besar (maks 6 MB)";return renderAtt()}
+      (img?kecilkan(f):f.arrayBuffer().then(b64)).then(function(d){return api({op:"baca",nama:a.nama,tipe:img?"image/jpeg":(f.type||""),data:d})})
+        .then(function(j){a.st="ok";a.teks=j.teks;a.huruf=j.huruf;a.potong=j.potong;renderAtt()},function(e){if(e.unauth){setKey("");gate(e.message);return}a.st="err";a.err=e.message||"gagal dibaca";renderAtt()})})}
+  /** ambil lampiran yang sudah terbaca: {q, tampil, lamp} atau null */
+  function takeAtt(q){var ok=ATT.filter(function(a){return a.st==="ok"});if(!ok.length)return null;ATT=[];renderAtt();
+    if(!q)q="Pelajari lampiran ini, lalu beri ringkasan dan hal penting yang perlu saya ketahui.";
+    return {q:q,tampil:q+"\n\n📎 "+ok.map(function(a){return a.nama}).join(", "),lamp:ok.map(function(a){return {nama:a.nama,teks:a.teks}})}}
+  $("atB").onclick=function(){if(ATT.length>=ATT_MAX)return alert("Maksimal "+ATT_MAX+" lampiran per pesan.");$("atF").click()};
+  $("atF").onchange=function(){if(this.files&&this.files.length)lampirkan(this.files);this.value=""};
+
+  /* ---- bicara: suara -> teks (pengenal suara bawaan browser/HP) ---- */
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,REC=null;
+  function mic(btn,ta){if(!SR)return;btn.hidden=false;
+    btn.onclick=function(){if(REC){REC.stop();return}var r=new SR(),base=ta.value?ta.value.replace(/\s*$/," "):"",fin="";
+      r.lang="id-ID";r.interimResults=true;r.continuous=!/Android/i.test(navigator.userAgent);
+      r.onresult=function(ev){var tmp="";for(var i=ev.resultIndex;i<ev.results.length;i++){var t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t;else tmp+=t}ta.value=base+fin+tmp;ta.dispatchEvent(new Event("input"))};
+      r.onerror=function(ev){if(ev.error==="not-allowed"||ev.error==="service-not-allowed")alert("Izin mikrofon ditolak. Izinkan mikrofon untuk aplikasi ini di pengaturan browser/HP.");else if(ev.error==="network")alert("Pengenal suara butuh koneksi internet.");else if(ev.error==="no-speech")ta.placeholder="Tidak terdengar suara. Ketuk 🎤 lalu bicara."};
+      r.onend=function(){REC=null;btn.classList.remove("on");btn.textContent="🎤";btn.setAttribute("aria-label","Bicara")};
+      try{if(TTS&&VNOW)vStop();r.start();REC=r;btn.classList.add("on");btn.textContent="⏹";btn.setAttribute("aria-label","Berhenti merekam")}catch(e){REC=null}}}
+  mic($("mic"),$("q"));mic($("micT"),$("tfP"));
+
+  /* ---- notifikasi HP (Web Push) saat hasil Daftar Tugas selesai ---- */
+  function pushOk(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+  function pushSub(){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()})}
+  function u8(b){b=b.replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";var s=atob(b),o=new Uint8Array(s.length);for(var i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o}
+  function pushUI(msg){var b=$("pbar");b.hidden=false;
+    if(!pushOk()){$("pTx").textContent=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone?"🔔 Untuk notifikasi di iPhone: pasang aplikasi ini ke Layar Utama dulu (Bagikan → Tambah ke Layar Utama), lalu buka dari sana.":"🔔 Browser ini belum mendukung notifikasi HP.";$("pOn").hidden=$("pTes").hidden=true;return}
+    pushSub().then(function(s){$("pOn").hidden=false;$("pOn").textContent=s?"Matikan":"Aktifkan";$("pTes").hidden=!s;
+      $("pTx").textContent=msg||(s?"🔔 Notifikasi HP aktif di perangkat ini.":Notification.permission==="denied"?"🔕 Notifikasi diblokir. Izinkan notifikasi untuk situs ini di pengaturan browser.":"🔔 Beri tahu saya saat hasil tugas siap.")}).catch(function(){})}
+  $("pOn").onclick=function(){var btn=this;btn.disabled=true;
+    pushSub().then(function(s){if(s)return api({op:"pushhapus",endpoint:s.endpoint}).catch(function(){}).then(function(){return s.unsubscribe()}).then(function(){return "Notifikasi HP dimatikan di perangkat ini."});
+      return Notification.requestPermission().then(function(p){if(p!=="granted")throw new Error("Izin notifikasi tidak diberikan.");return Promise.all([navigator.serviceWorker.ready,api({op:"pushkunci"})])})
+        .then(function(x){return x[0].pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(x[1].pub)})})
+        .then(function(sub){return api({op:"pushdaftar",sub:sub.toJSON()})}).then(function(){return "🔔 Aktif. Ketuk “Kirim tes” untuk mencoba."})})
+      .then(function(m){btn.disabled=false;pushUI(m)},function(e){btn.disabled=false;var m=String(e.message||"");pushUI("⚠️ "+(/denied|izin/i.test(m)?"Izin notifikasi ditolak. Izinkan notifikasi untuk situs ini di pengaturan browser, lalu coba lagi.":m||"Gagal mengaktifkan notifikasi."))})};
+  $("pTes").onclick=function(){var b=this;b.disabled=true;api({op:"pushtes"}).then(function(j){b.disabled=false;pushUI(j.terkirim?"Tes terkirim ke "+j.terkirim+" perangkat.":"Tes belum terkirim. Coba matikan lalu aktifkan lagi.")},function(e){b.disabled=false;pushUI("⚠️ "+e.message)})};
+
   /* ---- Daftar Tugas: ditulis pemilik, dikerjakan karyawan sendiri di server sesuai jadwal ---- */
   var TG={tugas:[],hasil:[]},TGtab="t",TGedit=null,TGpoll=0,TGhari=[1],HRs=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],HRl=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
   var CONTOH=[
@@ -445,7 +517,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
   function tgLoad(){return tgCall({op:"tg"}).catch(function(){})}
   function tgStop(){clearTimeout(TGpoll);TGpoll=0}
   function tgPoll(){tgStop();if($("tg").hidden)return;var run=TG.tugas.some(function(t){return t.jalan||t.antri});if(run)TGpoll=setTimeout(tgLoad,6000)}
-  function openTg(){cur=null;show("tg");renderTg();tgLoad();try{history.replaceState(null,"","#tugas")}catch(e){}}
+  function openTg(){cur=null;show("tg");renderTg();tgLoad();pushUI();try{history.replaceState(null,"","#tugas")}catch(e){}}
   function tab(t){TGtab=t;$("tabT").classList.toggle("on",t==="t");$("tabH").classList.toggle("on",t==="h");renderTg()}
   function statusTg(t){if(t.jalan)return ["⏳ Sedang dikerjakan","run"];if(t.antri)return ["⏳ Antre","run"];if(t.aktif)return ["Aktif",""];if(t.jadwal.tipe==="sekali"&&t.terakhir)return ["Selesai","off"];return ["Dijeda","off"]}
   function icon(sid){var s=find(sid)||{ikon:"👤",warna:"#eee",nama:sid};var i=el("span","ic",s.ikon);i.style.background=s.warna;return [i,s]}
@@ -515,7 +587,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
   document.addEventListener("visibilitychange",function(){if(!K3)return;if(document.hidden)K3.hide();else if(!$("office").hidden)K3.show()});
 
   /* ---- ruang rapat: karyawan bicara bergiliran, Plano menutup ---- */
-  function rapat(q){var G=cur,GH=H;var mod=find("plano")||TEAM[TEAM.length-1];
+  function rapat(q,L){var G=cur,GH=H,lamp=L?L.lamp:null;if(L)q=L.tampil;var mod=find("plano")||TEAM[TEAM.length-1];
     var parts=TEAM.filter(function(s){return s!==mod&&s.id!=="mastermind"});
     GH.push({r:"u",t:q});add("u",q);keep("grup",GH);RUN={id:"grup",arr:GH};parts.concat([mod]).forEach(function(s){stat(s.id,"rapat")});
     var topik="";for(var k=0;k<GH.length;k++)if(GH[k].r==="u"){topik=GH[k].t;break}
@@ -524,7 +596,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     function next(){if(stopReq)return finish("Rapat dihentikan. Tulis arahan untuk melanjutkan diskusi.");
       var s=i<parts.length?parts[i]:mod,tahap=i<parts.length?"diskusi":"kesimpulan";
       stat(s.id,"bicara",tahap==="kesimpulan"?"menyimpulkan":"");var b=here(G)?add("a","",s.id,tahap==="kesimpulan"):null;if(b)b.innerHTML='<span class="thk">'+esc(s.nama)+(tahap==="kesimpulan"?' sedang menyusun hasil rapat…':' sedang mengetik…')+'</span>';
-      api({op:"grup",staf:s.id,topik:topik,tahap:tahap,log:GH.map(function(m){return {s:m.r==="u"?"owner":m.s,t:m.t}})}).then(function(j){
+      api({op:"grup",staf:s.id,topik:topik,tahap:tahap,lampiran:lamp,log:GH.map(function(m){return {s:m.r==="u"?"owner":m.s,t:m.t}})}).then(function(j){
           var end=tahap==="kesimpulan";GH.push({r:"a",s:s.id,t:j.a,end:end});keep("grup",GH);
           stat(s.id,"rapat");var vw=null;if(here(G)){if(!b||!b.isConnected)b=add("a",j.a,s.id,end);else{b.innerHTML=md(j.a);tools(b.parentNode,j.a,s.id,end)}vw=b.parentNode;if(j.cut)b.appendChild(el("div","msg","Pendapat terpotong."));$("log").scrollTop=$("log").scrollHeight}vAuto(vw,s.id,j.a,end);
           i++;if(i<=parts.length)next();else finish("Rapat selesai. Tulis tanggapan atau arahan Anda untuk memulai putaran berikutnya.")})
@@ -532,7 +604,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
           if(b&&b.isConnected&&here(G)){b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))}finish("Rapat terhenti. Kirim pesan lagi untuk melanjutkan.")})}
     next()}
   /* ---- Master Mind: rencana -> setiap karyawan mengerjakan langkahnya -> hasil akhir ---- */
-  function orkestra(q){var G=cur,GH=H,boss=cur;
+  function orkestra(q,L){var G=cur,GH=H,boss=cur,lamp=L?L.lamp:null,qa=q;if(L)q=L.tampil;
     var prev="";for(var k=GH.length-1;k>=0;k--)if(GH[k].end){prev=GH[k].t;break}
     GH.push({r:"u",t:q});add("u",q);keep(G.id,GH);RUN={id:G.id,arr:GH};stat(boss.id,"pantau","menyusun rencana");
     meeting=true;stopReq=false;setBusy(true);var plan=null,hasil=[],i=0;
@@ -543,15 +615,15 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
     function done(b,sid,t,end,lbl){GH.push({r:"a",s:sid,t:t,end:end,lbl:lbl});keep(G.id,GH);
       var vw=null;if(here(G)){if(!b||!b.isConnected)b=add("a",t,sid,end,lbl);else{b.innerHTML=md(t);tools(b.parentNode,t,sid,end)}vw=b.parentNode;$("log").scrollTop=$("log").scrollHeight}if(end)vAuto(vw,sid,t,end)}
     var b0=slot(boss.id,"Master Mind menyusun rencana…",false,"Rencana");
-    api({op:"mm",tahap:"rencana",tujuan:q,sebelumnya:prev}).then(function(j){plan=j.rencana;
+    api({op:"mm",tahap:"rencana",tujuan:qa,lampiran:lamp,sebelumnya:prev}).then(function(j){plan=j.rencana;
         var t="**Rencana:** "+(plan.ringkas||"")+(plan.langkah.length?"\n\n"+plan.langkah.map(function(L,n){var s=find(L.staf);return (n+1)+". **"+(s?s.nama:L.staf)+"**: "+L.tugas}).join("\n"):"");
         done(b0,boss.id,t,false,"Rencana");next()}).catch(function(e){fail(b0,e)});
     function next(){if(stopReq)return finish("Dihentikan. Tulis pesan untuk melanjutkan atau memberi arahan baru.");
       if(i<plan.langkah.length){var L=plan.langkah[i],s=find(L.staf)||{nama:L.staf},lbl="Langkah "+(i+1)+"/"+plan.langkah.length;
         stat(L.staf,"kerja",lbl);stat(boss.id,"pantau",lbl+": "+s.nama);var b=slot(L.staf,s.nama+" mengerjakan "+lbl.toLowerCase()+"…",false,lbl);
-        api({op:"mm",tahap:"kerja",tujuan:q,staf:L.staf,tugas:L.tugas,hasil:hasil}).then(function(j){hasil.push({staf:L.staf,tugas:L.tugas,t:j.a});stat(L.staf,"idle");done(b,L.staf,j.a,false,lbl);i++;next()}).catch(function(e){fail(b,e)});return}
+        api({op:"mm",tahap:"kerja",tujuan:qa,lampiran:lamp,staf:L.staf,tugas:L.tugas,hasil:hasil}).then(function(j){hasil.push({staf:L.staf,tugas:L.tugas,t:j.a});stat(L.staf,"idle");done(b,L.staf,j.a,false,lbl);i++;next()}).catch(function(e){fail(b,e)});return}
       stat(boss.id,"kerja","menyatukan hasil");var bz=slot(boss.id,"Master Mind menyatukan hasil tim…",true,"Hasil akhir");
-      api({op:"mm",tahap:"sintesis",tujuan:q,sebelumnya:prev,rencana:plan,hasil:hasil}).then(function(j){done(bz,boss.id,j.a,true,"Hasil akhir");
+      api({op:"mm",tahap:"sintesis",tujuan:qa,lampiran:lamp,sebelumnya:prev,rencana:plan,hasil:hasil}).then(function(j){done(bz,boss.id,j.a,true,"Hasil akhir");
           if(j.cut&&bz&&bz.isConnected)bz.appendChild(el("div","msg","Hasil akhir terpotong. Minta Master Mind melanjutkan."));
           finish("Selesai. Tulis revisi (mis. \"buat lebih singkat\") atau tujuan baru.")}).catch(function(e){fail(bz,e)})}}
   $("log").onclick=function(ev){var t=ev.target.closest(".tk[data-q]");if(t){if(VAUTO)vUnlock();ask(t.dataset.q)}};
