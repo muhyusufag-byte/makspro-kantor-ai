@@ -104,6 +104,11 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
 .mini{border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700}
 .mini.del{color:var(--bad)}
 .acts2{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.vbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 2px 2px}
+.vbar .cp{margin:0}.vbar #vPlay{background:var(--acc);color:#fff;border-color:var(--acc)}
+.vauto{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.vauto input{width:16px;height:16px;accent-color:var(--acc)}
+.m.spk .bb{outline:2px solid var(--acc);outline-offset:2px}
 .ed{border:1px dashed var(--acc);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#fff;margin-top:4px}
 .ok{color:var(--acc);font-weight:700;font-size:12.5px}
 .empty{color:var(--mut);font-size:14px;text-align:center;padding:18px 8px;line-height:1.5}
@@ -159,6 +164,11 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
       <button class="back" type="button" id="bk">← Tim</button>
       <div class="who"><i id="dIc"></i><div><b id="dNm"></b><small id="dJb"></small></div></div>
       <button class="lnk" type="button" id="nw">Baru</button>
+    </div>
+    <div class="vbar" id="vbar" hidden>
+      <button class="cp" type="button" id="vPlay">▶ Dengarkan rapat</button>
+      <label class="vauto"><input type="checkbox" id="vAuto"> Bacakan otomatis</label>
+      <button class="cp" type="button" id="vSpd" title="Kecepatan suara">1×</button>
     </div>
     <div id="log" aria-live="polite"></div>
     <form id="f"><label for="q" hidden>Permintaan</label><textarea id="q" rows="1" maxlength="3000" placeholder="Tulis permintaan…"></textarea><button class="btn" id="sd" type="submit">Kirim</button></form>
@@ -259,7 +269,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
   function openDesk(id,from){cur=find(id);if(!cur)return;backTo=from||"home";H=[];if(RUN&&RUN.id===id)H=RUN.arr;else try{var hv=JSON.parse(localStorage.getItem(HK+id)||"[]");if(Array.isArray(hv))H=hv.filter(function(m){return m&&(m.r==="u"||m.r==="a")&&m.t}).slice(-40)}catch(e){}
     $("dIc").textContent=cur.ikon;$("dIc").style.background=cur.warna;$("dNm").textContent=cur.nama;$("dJb").textContent=cur.jabatan;
     $("q").placeholder=cur.id==="grup"?"Tulis masalah atau arahan…":cur.id==="mastermind"?"Tulis tujuan atau revisi…":cur.id==="cees"?"Tempel pesan calon pelanggan…":cur.id==="plano"?"Tempel tugas & tenggatnya…":"Tulis permintaan untuk "+cur.nama+"…";
-    $("log").textContent="";intro();H.forEach(function(m){add(m.r,m.t,m.s,m.end,m.lbl)});if(RUN&&RUN.id===id)$("log").appendChild(el("p","hint","⏳ Tim masih bekerja; hasil berikutnya muncul di sini."));show("desk");setBusy(busy);
+    $("log").textContent="";intro();H.forEach(function(m){add(m.r,m.t,m.s,m.end,m.lbl)});if(RUN&&RUN.id===id)$("log").appendChild(el("p","hint","⏳ Tim masih bekerja; hasil berikutnya muncul di sini."));show("desk");setBusy(busy);vUI();
     try{history.replaceState(null,"","#"+id)}catch(e){}}
   function closeDesk(){cur=null;if(backTo==="office"){backTo="home";return openOffice()}show("home");try{history.replaceState(null,"",location.pathname)}catch(e){}}
   function here(G){return cur&&G&&cur.id===G.id}
@@ -302,7 +312,46 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
       if(!on)continue;var m=l.match(/^[-*•]\s+(.*)/)||l.match(/^\d+[.)]\s+(.*)/);if(m){out.push(m[1].replace(/\*\*/g,"").trim());continue}if(l&&out.length)break}
     return out.slice(0,5)}
   function plain(t){return String(t).replace(/\*\*([^*]+)\*\*/g,"$1")}
+  /* ---- suara: jawaban & rapat dibacakan oleh mesin suara HP (Web Speech API, tanpa server) ---- */
+  var TTS=window.speechSynthesis&&window.SpeechSynthesisUtterance?window.speechSynthesis:null,VQ=[],VNOW=null,VTOK=0,VAUTO=false,VRATE=1,VRATES=[1,1.2,1.4,0.9];
+  try{VAUTO=localStorage.getItem("kantor-suara-auto")==="1";VRATE=parseFloat(localStorage.getItem("kantor-suara-cepat"))||1}catch(e){}
+  var VOX={mastermind:[0.8,0.95],rnd:[0.95,1],makspro:[1.1,1.04],cees:[1,1.02],cooc:[1.2,1.08],fintc:[0.88,0.97],plano:[1,0.95]}; // [nada, kecepatan] agar tiap karyawan terdengar beda
+  function idVoices(){try{return (TTS.getVoices()||[]).filter(function(v){return /^(id|in)([-_]|$)/i.test(v.lang)})}catch(e){return []}}
+  function bersih(t){return String(t||"").replace(/```[\s\S]*?```/g," ").replace(/https?:\/\/\S+/g," tautan ").replace(/\*\*|__|`/g,"").replace(/^\s*#+\s*/gm,"")
+      .replace(/&/g," dan ").replace(/\[asumsi\]/gi,"asumsi").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,"").replace(/^\s*[-*•]\s+/gm,"")
+      .replace(/[|]/g," ").replace(/\s[–—]\s/g,", ").replace(/[ \t]+/g," ").trim()}
+  function potong(t){var out=[];String(t).split(/\n+/).forEach(function(p){p=p.trim();if(!p)return;if(!/[.!?:;]$/.test(p))p+=".";
+      var buf="";p.replace(/([.!?;])\s+/g,"$1\u0001").split("\u0001").forEach(function(x){
+        if(x.length>220)x=x.replace(/,\s+/g,",\u0002").split("\u0002").reduce(function(a,y){if(a.length&&(a[a.length-1]+y).length<220)a[a.length-1]+=" "+y;else a.push(y);return a},[]).join("\u0003");
+        x.split("\u0003").forEach(function(y){if(buf&&(buf+" "+y).length>200){out.push(buf);buf=y}else buf=buf?buf+" "+y:y})});
+      if(buf)out.push(buf)});return out}
+  function vLabel(b,on){if(b)b.textContent=on?"⏹ Berhenti":"🔊 Dengar"}
+  function vDone(){if(VNOW){vLabel(VNOW.btn,false);if(VNOW.w)VNOW.w.classList.remove("spk");var st=STATUS[VNOW.sid];if(st&&st.t==="membacakan")stat(VNOW.sid,"idle");VNOW=null}}
+  function vStop(){VTOK++;VQ=[];if(TTS)TTS.cancel();vDone();vUI()}
+  function vNext(){vDone();var it=VQ.shift();if(!it||!TTS){vUI();return}
+    var sp=find(it.sid),ch=potong(bersih(it.text));if(it.nama&&sp)ch.unshift(bersih(sp.nama)+(it.end?", hasil rapat.":"."));if(!ch.length)return vNext();
+    VNOW=it;var tok=++VTOK,p=VOX[it.sid]||[1,1],vs=idVoices(),vo=vs.length?vs[Math.max(0,TEAM.indexOf(sp))%vs.length]:null;
+    vLabel(it.btn,true);if(it.w&&it.w.isConnected){it.w.classList.add("spk");if(!$("desk").hidden)it.w.scrollIntoView({block:"nearest",behavior:"smooth"})}
+    if(sp&&!STATUS[sp.id])stat(sp.id,"bicara","membacakan");
+    ch.forEach(function(c,k){var u=new SpeechSynthesisUtterance(c);u.lang=vo?vo.lang:"id-ID";if(vo)try{u.voice=vo}catch(e){}u.pitch=p[0];u.rate=Math.min(2,p[1]*VRATE);
+      if(k===ch.length-1){u.onend=function(){if(tok===VTOK)vNext()};u.onerror=function(){if(tok===VTOK)vNext()}}TTS.speak(u)});vUI()}
+  function vPlay(items){if(!TTS)return;vStop();VQ=items.filter(function(x){return x&&x.text});vNext()}
+  function vAdd(it){if(!TTS||!it.text)return;VQ.push(it);if(!VNOW)vNext();else vUI()}
+  function vUnlock(){if(TTS&&!VNOW&&!TTS.speaking){try{var u=new SpeechSynthesisUtterance(" ");u.volume=0;TTS.speak(u)}catch(e){}}} // HP butuh ketukan pertama agar boleh bersuara
+  function vGroup(){return cur&&(cur.id==="grup"||cur.id==="mastermind")}
+  function vUI(){var on=!!(TTS&&vGroup());$("vbar").hidden=!on;if(!on)return;var playing=!!(VNOW||VQ.length);
+    $("vPlay").textContent=playing?"⏹ Hentikan suara":cur.id==="grup"?"▶ Dengarkan rapat":"▶ Dengarkan hasil";$("vAuto").checked=VAUTO;$("vSpd").textContent=String(VRATE).replace(".",",")+"×"}
+  function vRonde(){var ms=Array.prototype.filter.call($("log").children,function(x){return x.classList.contains("m")}),from=0,items=[];
+    for(var k=H.length-1;k>=0;k--)if(H[k].r==="u"){from=k+1;break}
+    for(var n=from;n<H.length;n++)if(H[n].r==="a"){var w=ms[n]||null;items.push({sid:H[n].s||cur.id,text:H[n].t,nama:true,end:H[n].end,w:w,btn:w&&w.querySelector(".vb")})}
+    if(cur.id==="mastermind"){var fin=items.filter(function(x){return x.end});if(fin.length)items=fin}return items}
+  $("vPlay").onclick=function(){if(VNOW||VQ.length)return vStop();var it=vRonde();if(!it.length){$("vPlay").textContent="Belum ada hasil";setTimeout(vUI,1500);return}vPlay(it)};
+  $("vAuto").onchange=function(){VAUTO=this.checked;try{localStorage.setItem("kantor-suara-auto",VAUTO?"1":"0")}catch(e){}if(VAUTO)vUnlock()};
+  $("vSpd").onclick=function(){VRATE=VRATES[(VRATES.indexOf(VRATE)+1)%VRATES.length];try{localStorage.setItem("kantor-suara-cepat",VRATE)}catch(e){}vUI()};
+  function vAuto(w,sid,t,end){if(VAUTO)try{vAdd({sid:sid,text:t,nama:true,end:end,w:w,btn:w&&w.querySelector(".vb")})}catch(e){}}
   function tools(w,t,sid,end){var a=el("div","acts2");w.appendChild(a);copyBtn(a,t);
+    if(TTS){var vb=el("button","cp vb","🔊 Dengar");vb.type="button";a.appendChild(vb);
+      vb.onclick=function(){if(VNOW&&VNOW.btn===vb)return vStop();vPlay([{sid:sid,text:t,btn:vb,w:w,nama:vGroup(),end:end}])}}
     var pts=end?poinIngat(t):[];
     if(pts.length){var s=el("button","cp","📌 Simpan "+pts.length+" poin ke ingatan");s.type="button";a.appendChild(s);
       s.onclick=function(){s.disabled=true;memCall({op:"memadd",oleh:"rapat",items:pts.map(function(x){return {t:x,kat:"keputusan"}})}).then(function(){s.textContent="Tersimpan ✓"},function(x){s.disabled=false;s.textContent="Gagal: "+x.message})}}
@@ -345,7 +394,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
       stat(s.id,"bicara",tahap==="kesimpulan"?"menyimpulkan":"");var b=here(G)?add("a","",s.id,tahap==="kesimpulan"):null;if(b)b.innerHTML='<span class="thk">'+esc(s.nama)+(tahap==="kesimpulan"?' sedang menyusun hasil rapat…':' sedang mengetik…')+'</span>';
       api({op:"grup",staf:s.id,topik:topik,tahap:tahap,log:GH.map(function(m){return {s:m.r==="u"?"owner":m.s,t:m.t}})}).then(function(j){
           var end=tahap==="kesimpulan";GH.push({r:"a",s:s.id,t:j.a,end:end});keep("grup",GH);
-          stat(s.id,"rapat");if(here(G)){if(!b||!b.isConnected)b=add("a",j.a,s.id,end);else{b.innerHTML=md(j.a);tools(b.parentNode,j.a,s.id,end)}if(j.cut)b.appendChild(el("div","msg","Pendapat terpotong."));$("log").scrollTop=$("log").scrollHeight}
+          stat(s.id,"rapat");var vw=null;if(here(G)){if(!b||!b.isConnected)b=add("a",j.a,s.id,end);else{b.innerHTML=md(j.a);tools(b.parentNode,j.a,s.id,end)}vw=b.parentNode;if(j.cut)b.appendChild(el("div","msg","Pendapat terpotong."));$("log").scrollTop=$("log").scrollHeight}vAuto(vw,s.id,j.a,end);
           i++;if(i<=parts.length)next();else finish("Rapat selesai. Tulis tanggapan atau arahan Anda untuk memulai putaran berikutnya.")})
         .catch(function(e){if(e.unauth){meeting=false;setBusy(false);setKey("");gate(e.message);return}
           if(b&&b.isConnected&&here(G)){b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))}finish("Rapat terhenti. Kirim pesan lagi untuk melanjutkan.")})}
@@ -360,7 +409,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
       if(b&&b.isConnected&&here(G)){b.innerHTML="";b.appendChild(el("div","msg",e.message||"Gagal menghubungi server."))}finish("Pekerjaan terhenti. Kirim pesan lagi untuk mencoba lagi.")}
     function slot(sid,txt,end,lbl){var b=here(G)?add("a","",sid,end,lbl):null;if(b)b.innerHTML='<span class="thk">'+esc(txt)+'</span>';return b}
     function done(b,sid,t,end,lbl){GH.push({r:"a",s:sid,t:t,end:end,lbl:lbl});keep(G.id,GH);
-      if(here(G)){if(!b||!b.isConnected)add("a",t,sid,end,lbl);else{b.innerHTML=md(t);tools(b.parentNode,t,sid,end)}$("log").scrollTop=$("log").scrollHeight}}
+      var vw=null;if(here(G)){if(!b||!b.isConnected)b=add("a",t,sid,end,lbl);else{b.innerHTML=md(t);tools(b.parentNode,t,sid,end)}vw=b.parentNode;$("log").scrollTop=$("log").scrollHeight}if(end)vAuto(vw,sid,t,end)}
     var b0=slot(boss.id,"Master Mind menyusun rencana…",false,"Rencana");
     api({op:"mm",tahap:"rencana",tujuan:q,sebelumnya:prev}).then(function(j){plan=j.rencana;
         var t="**Rencana:** "+(plan.ringkas||"")+(plan.langkah.length?"\n\n"+plan.langkah.map(function(L,n){var s=find(L.staf);return (n+1)+". **"+(s?s.nama:L.staf)+"**: "+L.tugas}).join("\n"):"");
@@ -373,10 +422,10 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
       api({op:"mm",tahap:"sintesis",tujuan:q,sebelumnya:prev,rencana:plan,hasil:hasil}).then(function(j){done(bz,boss.id,j.a,true,"Hasil akhir");
           if(j.cut&&bz&&bz.isConnected)bz.appendChild(el("div","msg","Hasil akhir terpotong. Minta Master Mind melanjutkan."));
           finish("Selesai. Tulis revisi (mis. \"buat lebih singkat\") atau tujuan baru.")}).catch(function(e){fail(bz,e)})}}
-  $("log").onclick=function(ev){var t=ev.target.closest(".tk[data-q]");if(t)ask(t.dataset.q)};
+  $("log").onclick=function(ev){var t=ev.target.closest(".tk[data-q]");if(t){if(VAUTO)vUnlock();ask(t.dataset.q)}};
   $("bk").onclick=closeDesk;
-  $("nw").onclick=function(){if(busy||!cur)return;H=[];keep();$("log").textContent="";intro()};
-  $("f").onsubmit=function(ev){ev.preventDefault();if(meeting){stopReq=true;$("sd").disabled=true;$("sd").textContent="Menghentikan…";return}var t=$("q").value;$("q").value="";$("q").style.height="";ask(t)};
+  $("nw").onclick=function(){if(busy||!cur)return;vStop();H=[];keep();$("log").textContent="";intro()};
+  $("f").onsubmit=function(ev){ev.preventDefault();if(meeting){stopReq=true;$("sd").disabled=true;$("sd").textContent="Menghentikan…";return}var t=$("q").value;$("q").value="";$("q").style.height="";if(VAUTO&&vGroup())vUnlock();ask(t)};
   $("q").onkeydown=function(ev){if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();$("f").requestSubmit()}};
   $("q").oninput=function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,150)+"px"};
 
@@ -384,7 +433,7 @@ button:focus-visible,.pp:focus-visible{outline:2px solid var(--acc);outline-offs
   $("gf").onsubmit=function(ev){ev.preventDefault();var k=$("gk").value.trim();if(!k)return;$("gb").disabled=true;$("gm").textContent="";
     api({op:"info"},k).then(function(j){setKey(k);$("gk").value="";show("home");load(j)})
       .catch(function(e){$("gm").textContent=e.message}).then(function(){$("gb").disabled=false})};
-  $("out").onclick=function(){TEAM.concat([GRP]).forEach(function(s){try{localStorage.removeItem(HK+s.id)}catch(e){}});setKey("");cur=null;gate("")};
+  $("out").onclick=function(){vStop();TEAM.concat([GRP]).forEach(function(s){try{localStorage.removeItem(HK+s.id)}catch(e){}});setKey("");cur=null;gate("")};
 
   if(!key())gate("");
   else{show("home");api({op:"info"}).then(load).catch(function(e){if(e.unauth){setKey("");gate(e.message)}else{$("team").textContent="";$("team").appendChild(el("p","msg",e.message))}})}

@@ -53,6 +53,20 @@ berhenti setelah langkah yang sedang berjalan. Bedanya dengan Ruang Rapat: rapat
 solusi; Master Mind = karyawan **mengerjakan** bagian masing-masing sampai jadi satu paket. Rencana dibaca dari JSON di
 `rencana.js`. Satu tugas memakai 2 jatah Master Mind + 1 jatah tiap karyawan yang ditugaskan.
 
+## Suara (hasil rapat bisa didengarkan)
+
+Di **Ruang Rapat** dan **Master Mind** ada baris suara di atas chat:
+- **▶ Dengarkan rapat**: membacakan putaran rapat terakhir berurutan. Setiap karyawan disebut namanya dulu, lalu
+  pendapatnya; hasil rapat Plano dibaca terakhir. Di Master Mind, tombolnya **▶ Dengarkan hasil** (hasil akhir saja).
+- **Bacakan otomatis**: setiap karyawan langsung dibacakan begitu selesai berbicara, jadi rapat bisa didengarkan
+  sambil melihat Kantor 3D atau sambil mengerjakan hal lain.
+- **1× / 1,2× / 1,4× / 0,9×**: kecepatan suara.
+
+Setiap jawaban karyawan juga punya tombol **🔊 Dengar**. Tiap karyawan diberi nada suara yang sedikit berbeda.
+Suara dibuat oleh mesin suara bawaan HP/browser (gratis, tanpa biaya server). Di Android, pastikan suara
+**Bahasa Indonesia** terpasang: **Setelan → Aksesibilitas/Sistem → Output text-to-speech → Mesin Google → Bahasa Indonesia**.
+Jika HP dalam mode senyap atau volume media 0, suara tidak terdengar.
+
 ## Kantor 3D
 
 Di beranda, ketuk **Kantor 3D** untuk melihat semua karyawan di ruang kantor 3D (bisa di HP). Karyawan memakai seragam
