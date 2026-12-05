@@ -24,6 +24,16 @@ Plano tidak bisa menyimpan jadwal atau mengirim pengingat: salin jadwalnya ke ka
 Fintc hanya menghitung dengan angka yang Anda tulis (atau dari Ingatan Bersama); angka yang belum ada ditandai [asumsi].
 Cukup tulis angka total, tanpa nomor rekening atau gaji per orang.
 
+## Fokus pembahasan & info terkini
+
+Karyawan adalah ahli di bidangnya (riset, pemasaran, layanan pelanggan, konten, keuangan, perencanaan) untuk usaha atau topik apa pun, tidak hanya MAKSPRO.
+
+- Di beranda pilih **Fokus pembahasan**: MAKSPRO, KOPI LABUAN, Umum, atau usaha/topik lain yang Anda tambahkan (maksimal 10 tambahan). Fokus juga bisa diganti di atas ruang chat.
+- Setiap fokus punya **profil singkat** (jenis usaha, produk, harga, jam buka, target pelanggan, tantangan). Profil dibaca semua karyawan termasuk Cees, jadi jangan menulis password, nomor rekening, atau data pribadi.
+- Fakta usaha hanya diambil dari profil, Ingatan Bersama, lampiran, atau tulisan Anda. Untuk MAKSPRO, fakta produk sudah dimuat otomatis.
+- Riwayat chat dan tombol tugas cepat dipisah per fokus. Tugas di Daftar Tugas juga bisa diberi fokus.
+- **Info terkini**: setiap fokus punya topik berita (Google News 3 hari terakhir) dan tautan sumber. Sistem mengambil berita lalu meringkasnya (poin + sumber + tanggal, ditambah dampak/peluang). Diperbarui dengan tombol 🔄 atau otomatis setiap pukul 06.00 WIB. Ringkasan ini ikut dibaca karyawan; bila sudah lebih dari 3 hari, karyawan diberi tahu bahwa info mungkin tidak terbaru.
+
 ## Lampiran, bicara, dan notifikasi
 
 - **📎 Lampiran** (di setiap chat karyawan, Ruang Rapat, dan Master Mind): maksimal 3 file per pesan, masing-masing
